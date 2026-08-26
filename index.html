@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <!-- Encodage permettant d'afficher correctement les accents -->
+    <meta charset="UTF-8">
+
+    <!-- Permet au site de s'adapter aux téléphones et tablettes -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Titre affiché dans l'onglet du navigateur -->
+    <title>Computer Store | Matériel informatique</title>
+
+    <!-- Description utilisée notamment par les moteurs de recherche -->
+    <meta
+        name="description"
+        content="Computer Store : découvrez nos ordinateurs et équipements informatiques."
+    >
+
+    <!-- Connexion avec notre fichier CSS -->
+    <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body>
+
+    <!-- =========================================================
+         EN-TÊTE DU SITE
+         ========================================================= -->
+    <header>
+
+        <!--
+            Logo du site.
+            Lorsque l'utilisateur clique dessus,
+            il revient à la section Accueil.
+        -->
+        <a href="#accueil" class="logo" aria-label="Retour à l'accueil">
+            <img src="img/pc.png" alt="Logo Computer Store">
+        </a>
+
+        <!-- =====================================================
+             MENU DE NAVIGATION
+             ===================================================== -->
+        <nav aria-label="Navigation principale">
+
+            <ul>
+                <!-- Lien vers l'accueil -->
+                <li>
+                    <a href="#accueil">Accueil</a>
+                </li>
+
+                <!-- Lien vers la présentation -->
+                <li>
+                    <a href="#apropos">À propos</a>
+                </li>
+
+                <!-- Lien vers les produits -->
+                <li>
+                    <a href="#produit">Produits</a>
+                </li>
+
+                <!-- Lien vers le formulaire de contact -->
+                <li>
+                    <a href="#contact">Contact</a>
+                </li>
+            </ul>
+
+        </nav>
+
+    </header>
+
+
+    <!-- =========================================================
+         CONTENU PRINCIPAL
+         ========================================================= -->
+    <main>
+
+        <!-- =====================================================
+             SECTION ACCUEIL
+             ===================================================== -->
+        <section id="accueil" class="section-accueil">
+
+            <!-- Titre principal du site -->
+            <h1>COMPUTER STORE</h1>
+
+            <!-- Petit texte de présentation -->
+            <p>
+                Bienvenue chez Computer Store, votre espace dédié
+                au matériel informatique.
+            </p>
+
+            <!--
+                Ce lien ressemble à un bouton grâce au CSS.
+                Il permet d'aller directement aux produits.
+            -->
+            <a href="#produit" class="btn-principal">
+                Découvrir nos produits
+            </a>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION À PROPOS
+             ===================================================== -->
+        <section id="apropos">
+
+            <h2>À propos de nous</h2>
+
+            <p>
+                Computer Store propose différents équipements
+                informatiques adaptés aux étudiants, aux professionnels
+                et aux passionnés d'informatique.
+            </p>
+
+            <p>
+                Notre objectif est de proposer du matériel de qualité
+                à des prix accessibles.
+            </p>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION PRODUITS
+             ===================================================== -->
+        <section id="produit">
+
+            <!-- Titre de la section -->
+            <h2>Nos produits</h2>
+
+            <!--
+                Toutes les cartes produits sont regroupées
+                dans ce conteneur.
+
+                Le CSS transformera automatiquement cette zone
+                en grille responsive.
+            -->
+            <div class="produits-container">
+
+
+                <!-- =================================================
+                     PRODUIT 1
+                     ================================================= -->
+                <article class="produit">
+
+                    <!-- Image du produit -->
+                    <img
+                        src="img/61qN9d08hgL._AC_SL1500_.jpg"
+                        alt="Ordinateur portable"
+                    >
+
+                    <div class="produit-contenu">
+
+                        <!-- Nom du produit -->
+                        <h3>Ordinateur portable</h3>
+
+                        <!-- Description -->
+                        <p>
+                            Ordinateur portable adapté au travail,
+                            aux études et aux activités quotidiennes.
+                        </p>
+
+                        <!-- Prix -->
+                        <p class="prix">
+                            250 000 FCFA
+                        </p>
+
+                        <!-- Bouton -->
+                        <button type="button">
+                            Acheter
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- =================================================
+                     PRODUIT 2
+                     ================================================= -->
+                <article class="produit">
+
+                    <img
+                        src="img/61rrbeZa4WL._AC_.jpg"
+                        alt="Ordinateur portable moderne"
+                    >
+
+                    <div class="produit-contenu">
+
+                        <h3>PC Portable</h3>
+
+                        <p>
+                            Une solution pratique pour le travail,
+                            les études et la navigation sur Internet.
+                        </p>
+
+                        <p class="prix">
+                            300 000 FCFA
+                        </p>
+
+                        <button type="button">
+                            Acheter
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- =================================================
+                     PRODUIT 3
+                     ================================================= -->
+                <article class="produit">
+
+                    <img
+                        src="img/Desktop-Computer-PNG-Free-Download.png"
+                        alt="Ordinateur de bureau"
+                    >
+
+                    <div class="produit-contenu">
+
+                        <h3>Ordinateur de bureau</h3>
+
+                        <p>
+                            Un ordinateur de bureau conçu pour
+                            une utilisation quotidienne.
+                        </p>
+
+                        <p class="prix">
+                            350 000 FCFA
+                        </p>
+
+                        <button type="button">
+                            Acheter
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- =================================================
+                     PRODUIT 4
+                     ================================================= -->
+                <article class="produit">
+
+                    <img
+                        src="img/OIP.webp"
+                        alt="Ordinateur de bureau professionnel"
+                    >
+
+                    <div class="produit-contenu">
+
+                        <h3>PC Professionnel</h3>
+
+                        <p>
+                            Une configuration adaptée aux besoins
+                            professionnels et bureautiques.
+                        </p>
+
+                        <p class="prix">
+                            400 000 FCFA
+                        </p>
+
+                        <button type="button">
+                            Acheter
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- =================================================
+                     PRODUIT 5
+                     ================================================= -->
+                <article class="produit">
+
+                    <img
+                        src="img/ordinateur.png"
+                        alt="Ordinateur moderne"
+                    >
+
+                    <div class="produit-contenu">
+
+                        <h3>PC Moderne</h3>
+
+                        <p>
+                            Une machine polyvalente pour le travail,
+                            les études et le divertissement.
+                        </p>
+
+                        <p class="prix">
+                            450 000 FCFA
+                        </p>
+
+                        <button type="button">
+                            Acheter
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- =================================================
+                     PRODUIT 6
+                     ================================================= -->
+                <article class="produit">
+
+                    <img
+                        src="img/pc.png"
+                        alt="Ordinateur Computer Store"
+                    >
+
+                    <div class="produit-contenu">
+
+                        <h3>PC Performance</h3>
+
+                        <p>
+                            Une configuration destinée aux utilisateurs
+                            recherchant davantage de performances.
+                        </p>
+
+                        <p class="prix">
+                            500 000 FCFA
+                        </p>
+
+                        <button type="button">
+                            Acheter
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             SECTION CONTACT
+             ===================================================== -->
+        <section id="contact">
+
+            <h2>Contactez-nous</h2>
+
+            <p>
+                Remplissez le formulaire ci-dessous pour nous contacter.
+            </p>
+
+            <!--
+                Le formulaire est actuellement configuré avec "#".
+                Cela signifie qu'il n'envoie pas encore les données
+                vers un serveur.
+            -->
+            <form action="#" method="post">
+
+                <fieldset>
+
+                    <!-- Titre du formulaire -->
+                    <legend>Vos coordonnées</legend>
+
+
+                    <!-- Champ NOM -->
+                    <div class="contact">
+
+                        <label for="nom">
+                            Nom
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nom"
+                            name="nom"
+                            placeholder="Entrez votre nom"
+                            autocomplete="family-name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- Champ PRÉNOM -->
+                    <div class="contact">
+
+                        <label for="prenom">
+                            Prénom
+                        </label>
+
+                        <input
+                            type="text"
+                            id="prenom"
+                            name="prenom"
+                            placeholder="Entrez votre prénom"
+                            autocomplete="given-name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- Champ EMAIL -->
+                    <div class="contact">
+
+                        <label for="mail">
+                            Email
+                        </label>
+
+                        <input
+                            type="email"
+                            id="mail"
+                            name="mail"
+                            placeholder="Entrez votre adresse email"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- Champ TÉLÉPHONE -->
+                    <div class="contact">
+
+                        <label for="numero">
+                            Téléphone
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="numero"
+                            name="numero"
+                            placeholder="Entrez votre numéro"
+                            autocomplete="tel"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- Boutons du formulaire -->
+                    <div class="button_contact">
+
+                        <!-- Envoie le formulaire -->
+                        <button type="submit">
+                            Envoyer
+                        </button>
+
+                        <!-- Réinitialise tous les champs -->
+                        <button type="reset">
+                            Effacer
+                        </button>
+
+                    </div>
+
+                </fieldset>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================================
+         PIED DE PAGE
+         ========================================================= -->
+    <footer>
+
+        <p>
+            &copy; 2026 Computer Store. Tous droits réservés.
+        </p>
+
+        <nav aria-label="Liens de contact">
+
+            <!-- Lien permettant d'ouvrir la messagerie -->
+            <a href="mailto:konemhd2003@gmail.com">
+                E-mail
+            </a>
+
+            <!-- Lien permettant d'appeler directement -->
+            <a href="tel:+2250584643499">
+                Nous contacter
+            </a>
+
+        </nav>
+
+    </footer>
+
+</body>
+
+</html>
