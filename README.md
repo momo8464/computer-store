@@ -69,6 +69,7 @@ Computer-Store/
 │   ├── Desktop-Computer-PNG-Free-Download.png
 │   ├── 61qN9d08hgL._AC_SL1500_.jpg
 │   └── 61rrbeZa4WL._AC_.jpg
+|   |__logo computeur store.png
 │
 └── README.md
 ```
