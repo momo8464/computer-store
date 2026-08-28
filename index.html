@@ -1,199 +1,406 @@
 <!DOCTYPE html>
+
 <html lang="fr">
 
 <head>
-    <!-- Encodage permettant d'afficher correctement les accents -->
     <meta charset="UTF-8">
 
-    <!-- Permet au site de s'adapter aux téléphones et tablettes -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Titre affiché dans l'onglet du navigateur -->
-    <title>Computer Store | Matériel informatique</title>
+<meta
+    name="description"
+    content="Computer Store vous propose des ordinateurs et du matériel informatique pour les études, le travail et le divertissement."
+>
 
-    <!-- Description utilisée notamment par les moteurs de recherche -->
-    <meta
-        name="description"
-        content="Computer Store : découvrez nos ordinateurs et équipements informatiques."
-    >
+<title>Computer Store | Votre partenaire informatique</title>
 
-    <!-- Connexion avec notre fichier CSS -->
-    <link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/main.css">
+
 </head>
 
 <body>
 
-    <!-- =========================================================
-         EN-TÊTE DU SITE
-         ========================================================= -->
-    <header>
+<!-- =========================
+     HEADER
+========================== -->
 
-        <!--
-            Logo du site.
-            Lorsque l'utilisateur clique dessus,
-            il revient à la section Accueil.
-        -->
-        <a href="#accueil" class="logo" aria-label="Retour à l'accueil">
-            <img src="img/logo computeur store.png" alt="Logo Computer Store">
-        </a>
+<header class="header">
 
-        <!-- =====================================================
-             MENU DE NAVIGATION
-             ===================================================== -->
-        <nav aria-label="Navigation principale">
-
-            <ul>
-                <!-- Lien vers l'accueil -->
-                <li>
-                    <a href="#accueil">Accueil</a>
-                </li>
-
-                <!-- Lien vers la présentation -->
-                <li>
-                    <a href="#apropos">À propos</a>
-                </li>
-
-                <!-- Lien vers les produits -->
-                <li>
-                    <a href="#produit">Produits</a>
-                </li>
-
-                <!-- Lien vers le formulaire de contact -->
-                <li>
-                    <a href="#contact">Contact</a>
-                </li>
-            </ul>
-
-        </nav>
-
-    </header>
+    <!-- LOGO -->
+    <a
+        href="#accueil"
+        class="logo"
+        aria-label="Retour à l'accueil"
+    >
+        <img
+            src="img/logo computeur store.png"
+            alt="Logo Computer Store"
+        >
+    </a>
 
 
-    <!-- =========================================================
-         CONTENU PRINCIPAL
-         ========================================================= -->
-    <main>
+    <!-- NAVIGATION -->
+    <nav aria-label="Navigation principale">
 
-        <!-- =====================================================
-             SECTION ACCUEIL
-             ===================================================== -->
-        <section id="accueil" class="section-accueil">
+        <ul>
+            <li>
+                <a href="#accueil">Accueil</a>
+            </li>
 
-            <!-- Titre principal du site -->
-            <h1>COMPUTER STORE</h1>
+            <li>
+                <a href="#apropos">À propos</a>
+            </li>
 
-            <!-- Petit texte de présentation -->
-            <p>
-                Bienvenue chez Computer Store, votre espace dédié
-                au matériel informatique.
+            <li>
+                <a href="#produit">Produits</a>
+            </li>
+
+            <li>
+                <a href="#contact">Contact</a>
+            </li>
+        </ul>
+
+    </nav>
+
+</header>
+
+
+<!-- =========================
+     CONTENU PRINCIPAL
+========================== -->
+
+<main>
+
+    <!-- =========================
+         ACCUEIL / HERO
+    ========================== -->
+
+    <section
+        id="accueil"
+        class="hero"
+    >
+
+        <div class="hero-contenu">
+
+            <div class="hero-texte">
+
+                <p class="hero-badge">
+                    💻 Votre partenaire informatique
+                </p>
+
+                <h1>
+                    La technologie adaptée à vos besoins.
+                </h1>
+
+                <p class="hero-description">
+                    Découvrez une sélection d'ordinateurs performants
+                    pour les études, le travail, les projets professionnels
+                    et le divertissement.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a
+                        href="#produit"
+                        class="btn btn-principal"
+                    >
+                        Découvrir nos produits
+                        <span aria-hidden="true">→</span>
+                    </a>
+
+                    <a
+                        href="#apropos"
+                        class="btn btn-secondaire"
+                    >
+                        En savoir plus
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- IMAGE HERO -->
+
+            <div class="hero-image">
+
+                <img
+                    src="img/pc.png"
+                    alt="Ordinateur moderne présenté par Computer Store"
+                >
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         À PROPOS
+    ========================== -->
+
+    <section
+        id="apropos"
+        class="apropos section"
+    >
+
+        <div class="apropos-image">
+
+            <img
+                src="img/ordinateur.png"
+                alt="Ordinateur proposé par Computer Store"
+            >
+
+        </div>
+
+
+        <div class="apropos-contenu">
+
+            <p class="section-eyebrow">
+                À PROPOS DE NOUS
             </p>
 
-            <!--
-                Ce lien ressemble à un bouton grâce au CSS.
-                Il permet d'aller directement aux produits.
-            -->
-            <a href="#produit" class="btn-principal">
-                Découvrir nos produits
-            </a>
-
-        </section>
-
-
-        <!-- =====================================================
-             SECTION À PROPOS
-             ===================================================== -->
-        <section id="apropos">
-
-            <h2>À propos de nous</h2>
+            <h2>
+                La technologie à portée de main.
+            </h2>
 
             <p>
                 Computer Store propose différents équipements
                 informatiques adaptés aux étudiants, aux professionnels
-                et aux passionnés d'informatique.
+                et aux passionnés de technologie.
             </p>
 
             <p>
-                Notre objectif est de proposer du matériel de qualité
-                à des prix accessibles.
+                Notre objectif est de vous aider à trouver du matériel
+                fiable et performant, adapté à vos besoins et à votre budget.
             </p>
 
-        </section>
+            <a
+                href="#produit"
+                class="lien-section"
+            >
+                Voir nos produits
+                <span aria-hidden="true">→</span>
+            </a>
+
+        </div>
+
+    </section>
 
 
-        <!-- =====================================================
-             SECTION PRODUITS
-             ===================================================== -->
-        <section id="produit">
+    <!-- =========================
+         POURQUOI NOUS CHOISIR
+    ========================== -->
 
-            <!-- Titre de la section -->
-            <h2>Nos produits</h2>
+    <section class="avantages section">
 
-            <!--
-                Toutes les cartes produits sont regroupées
-                dans ce conteneur.
+        <div class="section-introduction">
 
-                Le CSS transformera automatiquement cette zone
-                en grille responsive.
-            -->
-            <div class="produits-container">
+            <p class="section-eyebrow">
+                NOS AVANTAGES
+            </p>
+
+            <h2>
+                Pourquoi choisir Computer Store ?
+            </h2>
+
+            <p>
+                Une sélection pensée pour vous accompagner
+                dans vos études, votre travail et vos projets.
+            </p>
+
+        </div>
 
 
-                <!-- =================================================
-                     PRODUIT 1
-                     ================================================= -->
-                <article class="produit">
+        <div class="avantages-container">
 
-                    <!-- Image du produit -->
+            <!-- AVANTAGE 1 -->
+
+            <article class="avantage">
+
+                <div
+                    class="avantage-icon"
+                    aria-hidden="true"
+                >
+                    ⚡
+                </div>
+
+                <h3>
+                    Performance
+                </h3>
+
+                <p>
+                    Des ordinateurs adaptés aux besoins du quotidien
+                    comme aux tâches les plus exigeantes.
+                </p>
+
+            </article>
+
+
+            <!-- AVANTAGE 2 -->
+
+            <article class="avantage">
+
+                <div
+                    class="avantage-icon"
+                    aria-hidden="true"
+                >
+                    ✓
+                </div>
+
+                <h3>
+                    Qualité
+                </h3>
+
+                <p>
+                    Une sélection de matériel pensée pour offrir
+                    une expérience fiable et agréable.
+                </p>
+
+            </article>
+
+
+            <!-- AVANTAGE 3 -->
+
+            <article class="avantage">
+
+                <div
+                    class="avantage-icon"
+                    aria-hidden="true"
+                >
+                    💬
+                </div>
+
+                <h3>
+                    Accompagnement
+                </h3>
+
+                <p>
+                    Nous vous aidons à choisir le matériel
+                    correspondant le mieux à vos besoins.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         PRODUITS
+    ========================== -->
+
+    <section
+        id="produit"
+        class="produits section"
+    >
+
+        <div class="section-introduction">
+
+            <p class="section-eyebrow">
+                NOTRE SÉLECTION
+            </p>
+
+            <h2>
+                Découvrez nos produits.
+            </h2>
+
+            <p>
+                Une sélection d'ordinateurs pour les études,
+                le travail et le divertissement.
+            </p>
+
+        </div>
+
+
+        <div class="produits-container">
+
+
+            <!-- PRODUIT 1 -->
+
+            <article class="produit">
+
+                <div class="produit-image">
+
+                    <span class="badge-produit">
+                        Nouveau
+                    </span>
+
                     <img
                         src="img/61qN9d08hgL._AC_SL1500_.jpg"
-                        alt="souris gaming"
+                        alt="Ordinateur portable"
                     >
 
-                    <div class="produit-contenu">
+                </div>
 
-                        <!-- Nom du produit -->
-                        <h3>Souris Gaming</h3>
 
-                        <!-- Description -->
-                        <p>
-                            Souris gaming adapté au travail et fluide a l'utilisation
-                        </p>
+                <div class="produit-contenu">
 
-                        <!-- Prix -->
+                    <p class="categorie">
+                        Gaming
+                    </p>
+
+                    <h3>
+                        Souris Gaming RGB sans fil
+                    </h3>
+
+                    <p class="produit-description">
+                        Une solution pour la fluiditée,
+                        et sans oublier qu'il est agréable au touché
+                    </p>
+
+                    <div class="produit-footer">
+
                         <p class="prix">
-                            5000 FCFA
+                            10 000 FCFA
                         </p>
 
-                        <!-- Bouton -->
                         <button type="button">
                             Acheter
                         </button>
 
                     </div>
 
-                </article>
+                </div>
+
+            </article>
 
 
-                <!-- =================================================
-                     PRODUIT 2
-                     ================================================= -->
-                <article class="produit">
+            <!-- PRODUIT 2 -->
+
+            <article class="produit">
+
+                <div class="produit-image">
 
                     <img
                         src="img/61rrbeZa4WL._AC_.jpg"
-                        alt="Souris gaming"
+                        alt="souris Gaming"
                     >
 
-                    <div class="produit-contenu">
+                </div>
 
-                        <h3>Souris gaming </h3>
 
-                        <p>
-                            Une bonne souris, pratique et fluide
-                        </p>
+                <div class="produit-contenu">
+
+                    <p class="categorie">
+                        Gaming
+                    </p>
+
+                    <h3>
+                        Souris Gaming RGB
+                    </h3>
+
+                    <p class="produit-description">
+                        Une solution polyvalente pour le travail,
+                        les études et le Gaming.
+                    </p>
+
+                    <div class="produit-footer">
 
                         <p class="prix">
-                            7000 FCFA
+                            13 000 FCFA
                         </p>
 
                         <button type="button">
@@ -202,27 +409,41 @@
 
                     </div>
 
-                </article>
+                </div>
+
+            </article>
 
 
-                <!-- =================================================
-                     PRODUIT 3
-                     ================================================= -->
-                <article class="produit">
+            <!-- PRODUIT 3 -->
+
+            <article class="produit">
+
+                <div class="produit-image">
 
                     <img
                         src="img/Desktop-Computer-PNG-Free-Download.png"
                         alt="Ordinateur de bureau"
                     >
 
-                    <div class="produit-contenu">
+                </div>
 
-                        <h3>Ordinateur de bureau</h3>
 
-                        <p>
-                            Un ordinateur de bureau conçu pour
-                            une utilisation quotidienne.
-                        </p>
+                <div class="produit-contenu">
+
+                    <p class="categorie">
+                        Ordinateur de bureau
+                    </p>
+
+                    <h3>
+                        Desktop Home
+                    </h3>
+
+                    <p class="produit-description">
+                        Un ordinateur de bureau conçu pour
+                        une utilisation quotidienne.
+                    </p>
+
+                    <div class="produit-footer">
 
                         <p class="prix">
                             200 000 FCFA
@@ -234,29 +455,48 @@
 
                     </div>
 
-                </article>
+                </div>
+
+            </article>
 
 
-                <!-- =================================================
-                     PRODUIT 4
-                     ================================================= -->
-                <article class="produit">
+            <!-- PRODUIT 4 -->
+
+            <article class="produit">
+
+                <div class="produit-image">
+
+                    <span class="badge-produit promotion">
+                        New
+                    </span>
 
                     <img
                         src="img/OIP.webp"
-                        alt="Souris hp avec fil"
+                        alt="Souris filaire simple"
                     >
 
-                    <div class="produit-contenu">
+                </div>
 
-                        <h3>Souris hp avec fil</h3>
 
-                        <p>
-                            Souris Hp avec fil et pratique a l'utilisation
-                        </p>
+                <div class="produit-contenu">
+
+                    <p class="categorie">
+                        Mini gamme
+                    </p>
+
+                    <h3>
+                        Souris filaire simple
+                    </h3>
+
+                    <p class="produit-description">
+                        Une Souris filaire simple,
+                        utile et simple d'utilisation
+                    </p>
+
+                    <div class="produit-footer">
 
                         <p class="prix">
-                            2000 FCFA
+                            5 000 FCFA
                         </p>
 
                         <button type="button">
@@ -265,30 +505,44 @@
 
                     </div>
 
-                </article>
+                </div>
+
+            </article>
 
 
-                <!-- =================================================
-                     PRODUIT 5
-                     ================================================= -->
-                <article class="produit">
+            <!-- PRODUIT 5 -->
+
+            <article class="produit">
+
+                <div class="produit-image">
 
                     <img
                         src="img/ordinateur.png"
                         alt="Ordinateur moderne"
                     >
 
-                    <div class="produit-contenu">
+                </div>
 
-                        <h3>PC Moderne</h3>
 
-                        <p>
-                            Une machine polyvalente pour le travail,
-                            les études et le divertissement.
-                        </p>
+                <div class="produit-contenu">
+
+                    <p class="categorie">
+                        Polyvalent
+                    </p>
+
+                    <h3>
+                        PC Moderne
+                    </h3>
+
+                    <p class="produit-description">
+                        Une machine polyvalente pour le travail,
+                        les études et le divertissement.
+                    </p>
+
+                    <div class="produit-footer">
 
                         <p class="prix">
-                            200 000 FCFA
+                            340 000 FCFA
                         </p>
 
                         <button type="button">
@@ -297,30 +551,44 @@
 
                     </div>
 
-                </article>
+                </div>
+
+            </article>
 
 
-                <!-- =================================================
-                     PRODUIT 6
-                     ================================================= -->
-                <article class="produit">
+            <!-- PRODUIT 6 -->
+
+            <article class="produit">
+
+                <div class="produit-image">
 
                     <img
                         src="img/pc.png"
-                        alt="Ordinateur Computer Store"
+                        alt="Ordinateur de bureau"
                     >
 
-                    <div class="produit-contenu">
+                </div>
 
-                        <h3>Ordinateur de bureau performant</h3>
 
-                        <p>
-                            Une configuration destinée aux utilisateurs
-                            recherchant davantage de performances.
-                        </p>
+                <div class="produit-contenu">
+
+                    <p class="categorie">
+                        bureau
+                    </p>
+
+                    <h3>
+                        Ordinateur bureau
+                    </h3>
+
+                    <p class="produit-description">
+                        Une configuration destinée aux utilisateurs
+                        recherchant davantage de performances.
+                    </p>
+
+                    <div class="produit-footer">
 
                         <p class="prix">
-                            300 000 FCFA
+                            260 000 FCFA
                         </p>
 
                         <button type="button">
@@ -329,87 +597,161 @@
 
                     </div>
 
-                </article>
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         CONTACT
+    ========================== -->
+
+    <section
+        id="contact"
+        class="contact-section section"
+    >
+
+        <div class="contact-informations">
+
+            <p class="section-eyebrow">
+                CONTACT
+            </p>
+
+            <h2>
+                Une question ? Parlons-en.
+            </h2>
+
+            <p>
+                Vous souhaitez obtenir plus d'informations sur
+                un produit ou nous contacter ? Envoyez-nous un message.
+            </p>
+
+
+            <div class="contact-details">
+
+                <a href="mailto:konemhd2003@gmail.com">
+
+                    <span aria-hidden="true">
+                        ✉
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            E-mail
+                        </strong>
+
+                        <small>
+                            konemhd2003@gmail.com
+                        </small>
+
+                    </div>
+
+                </a>
+
+
+                <a href="tel:+2250584643499">
+
+                    <span aria-hidden="true">
+                        ☎
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Téléphone
+                        </strong>
+
+                        <small>
+                            +225 05 84 64 34 99
+                        </small>
+
+                    </div>
+
+                </a>
 
             </div>
 
-        </section>
+        </div>
 
 
-        <!-- =====================================================
-             SECTION CONTACT
-             ===================================================== -->
-        <section id="contact">
+        <!-- FORMULAIRE -->
 
-            <h2>Contactez-nous</h2>
+        <div class="formulaire-container">
 
-            <p>
-                Remplissez le formulaire ci-dessous pour nous contacter.
-            </p>
-
-            <!--
-                Le formulaire est actuellement configuré avec "#".
-                Cela signifie qu'il n'envoie pas encore les données
-                vers un serveur.
-            -->
-            <form action="#" method="post">
+            <form
+                action="#"
+                method="post"
+            >
 
                 <fieldset>
 
-                    <!-- Titre du formulaire -->
-                    <legend>Vos coordonnées</legend>
+                    <legend>
+                        Envoyez-nous un message
+                    </legend>
 
 
-                    <!-- Champ NOM -->
-                    <div class="contact">
+                    <div class="form-row">
 
-                        <label for="nom">
-                            Nom
-                        </label>
+                        <!-- NOM -->
 
-                        <input
-                            type="text"
-                            id="nom"
-                            name="nom"
-                            placeholder="Entrez votre nom"
-                            autocomplete="family-name"
-                            required
-                        >
+                        <div class="contact">
+
+                            <label for="nom">
+                                Nom
+                            </label>
+
+                            <input
+                                type="text"
+                                id="nom"
+                                name="nom"
+                                placeholder="Votre nom"
+                                autocomplete="family-name"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- PRÉNOM -->
+
+                        <div class="contact">
+
+                            <label for="prenom">
+                                Prénom
+                            </label>
+
+                            <input
+                                type="text"
+                                id="prenom"
+                                name="prenom"
+                                placeholder="Votre prénom"
+                                autocomplete="given-name"
+                                required
+                            >
+
+                        </div>
 
                     </div>
 
 
-                    <!-- Champ PRÉNOM -->
-                    <div class="contact">
+                    <!-- EMAIL -->
 
-                        <label for="prenom">
-                            Prénom
-                        </label>
-
-                        <input
-                            type="text"
-                            id="prenom"
-                            name="prenom"
-                            placeholder="Entrez votre prénom"
-                            autocomplete="given-name"
-                            required
-                        >
-
-                    </div>
-
-
-                    <!-- Champ EMAIL -->
                     <div class="contact">
 
                         <label for="mail">
-                            Email
+                            Adresse e-mail
                         </label>
 
                         <input
                             type="email"
                             id="mail"
                             name="mail"
-                            placeholder="Entrez votre adresse email"
+                            placeholder="exemple@email.com"
                             autocomplete="email"
                             required
                         >
@@ -417,7 +759,8 @@
                     </div>
 
 
-                    <!-- Champ TÉLÉPHONE -->
+                    <!-- TÉLÉPHONE -->
+
                     <div class="contact">
 
                         <label for="numero">
@@ -428,7 +771,7 @@
                             type="tel"
                             id="numero"
                             name="numero"
-                            placeholder="Entrez votre numéro"
+                            placeholder="+225 05 84 64 34 99"
                             autocomplete="tel"
                             required
                         >
@@ -436,16 +779,37 @@
                     </div>
 
 
-                    <!-- Boutons du formulaire -->
-                    <div class="button_contact">
+                    <!-- MESSAGE -->
 
-                        <!-- Envoie le formulaire -->
+                    <div class="contact">
+
+                        <label for="message">
+                            Votre message
+                        </label>
+
+                        <textarea
+                            id="message"
+                            name="message"
+                            rows="5"
+                            placeholder="Écrivez votre message..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- BOUTONS -->
+
+                    <div class="button-contact">
+
                         <button type="submit">
-                            Envoyer
+                            Envoyer le message
                         </button>
 
-                        <!-- Réinitialise tous les champs -->
-                        <button type="reset">
+                        <button
+                            type="reset"
+                            class="button-reset"
+                        >
                             Effacer
                         </button>
 
@@ -455,35 +819,99 @@
 
             </form>
 
-        </section>
+        </div>
 
-    </main>
+    </section>
+
+</main>
 
 
-    <!-- =========================================================
-         PIED DE PAGE
-         ========================================================= -->
-    <footer>
+<!-- =========================
+     FOOTER
+========================== -->
+
+<footer>
+
+    <div class="footer-container">
+
+
+        <!-- PRÉSENTATION -->
+
+        <div class="footer-brand">
+
+            <a href="#accueil" class="footer-logo">
+                COMPUTER STORE
+            </a>
+
+            <p>
+                Votre partenaire pour trouver du matériel informatique
+                adapté à vos besoins.
+            </p>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <div class="footer-links">
+
+            <h3>
+                Navigation
+            </h3>
+
+            <a href="#accueil">
+                Accueil
+            </a>
+
+            <a href="#apropos">
+                À propos
+            </a>
+
+            <a href="#produit">
+                Produits
+            </a>
+
+            <a href="#contact">
+                Contact
+            </a>
+
+        </div>
+
+
+        <!-- CONTACT -->
+
+        <div class="footer-contact">
+
+            <h3>
+                Contact
+            </h3>
+
+            <a href="mailto:konemhd2003@gmail.com">
+                konemhd2003@gmail.com
+            </a>
+
+            <a href="tel:+2250584643499">
+                +225 05 84 64 34 99
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
 
         <p>
             &copy; 2026 Computer Store. Tous droits réservés.
         </p>
 
-        <nav aria-label="Liens de contact">
+        <p>
+            Apprendre, créer et progresser.
+        </p>
 
-            <!-- Lien permettant d'ouvrir la messagerie -->
-            <a href="mailto:konemhd2003@gmail.com">
-                E-mail
-            </a>
+    </div>
 
-            <!-- Lien permettant d'appeler directement -->
-            <a href="tel:+2250584643499">
-                Nous contacter
-            </a>
-
-        </nav>
-
-    </footer>
+</footer>
 
 </body>
 
