@@ -1,1474 +1,1266 @@
-/* ================================================================
-   INITIALISATION / RESET
-   ----------------------------------------------------------------
-   On commence par remettre à zéro les marges et les espacements
-   ajoutés automatiquement par le navigateur.
+/* ===================================
 
-   box-sizing: border-box :
-   La largeur et la hauteur d'un élément incluent son padding
-   et sa bordure.
-
-   Cela facilite énormément la création d'un site responsive.
-   ================================================================ */
+1. RÉINITIALISATION
+   =================================== */
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  }
 
-
-/* ================================================================
-   VARIABLES CSS
-   ----------------------------------------------------------------
-   Ici, nous définissons les couleurs principales du site.
-
-   L'intérêt des variables est de pouvoir modifier facilement
-   l'identité visuelle du site depuis un seul endroit.
-
-   Exemple :
-
-       background-color: var(--vert);
-
-   signifie :
-
-       background-color: #007900;
-   ================================================================ */
+/* ===================================
+2. VARIABLES
+=================================== */
 
 :root {
+--orange: #f5a623;
+--orange-fonce: #e28f00;
 
-    /* ============================================================
-       COULEURS PRINCIPALES
-       ============================================================ */
+--vert: #16803c;
+--vert-fonce: #0d632e;
 
-    /*
-       Orange principal :
-       utilisé principalement pour le header et certains éléments
-       importants de l'identité visuelle.
-    */
-    --orange-principal: #F5A900;
+--blanc: #ffffff;
 
-    /*
-       Orange foncé :
-       utilisé pour certains effets au survol.
-    */
-    --orange-fonce: #D88900;
+--noir: #171717;
+--gris-fonce: #374151;
+--gris: #6b7280;
 
+--fond: #f8fafc;
+--fond-secondaire: #f1f5f9;
 
-    /*
-       Vert principal :
-       utilisé pour les boutons et les actions importantes.
-    */
-    --vert: #007900;
+--bordure: #e5e7eb;
 
-    /*
-       Vert foncé :
-       utilisé notamment lorsque la souris passe sur un bouton.
-    */
-    --vert-fonce: #005C00;
+--ombre: 0 0.8rem 2rem rgba(0, 0, 0, 0.08);
+--ombre-hover: 0 1.2rem 2.5rem rgba(0, 0, 0, 0.14);
 
+--radius: 1rem;
+--radius-petit: 0.6rem;
 
-    /*
-       Blanc :
-       utilisé comme couleur de fond et pour le texte
-       placé sur des couleurs foncées.
-    */
-    --blanc: #FFFFFF;
-
-
-    /*
-       Noir légèrement adouci :
-       utilisé pour le texte principal.
-    */
-    --noir: #202020;
-
-
-    /*
-       Gris très clair :
-       utilisé pour les zones secondaires comme la section contact.
-    */
-    --gris: #F3F3F3;
-
-
-    /*
-       Gris pour les bordures.
-    */
-    --bordure: #DDDDDD;
-
-
-    /*
-       Ombre commune utilisée sur les différents éléments.
-    */
-    --ombre: 0 0.6rem 1.5rem rgb(0 0 0 / 0.15);
-
-
-    /*
-       Rayon commun pour arrondir les coins.
-    */
-    --radius: 0.6rem;
 }
 
+/* ===================================
+3. BASE DU SITE
+=================================== */
 
-/* ================================================================
-   HTML
-   ================================================================ */
-
-/*
-   Lorsque l'utilisateur clique sur un lien comme :
-
-       <a href="#produit">
-
-   la page se déplace progressivement vers la section
-   au lieu de faire un déplacement brutal.
-*/
 html {
-    scroll-behavior: smooth;
+scroll-behavior: smooth;
 }
-
-
-/* ================================================================
-   BODY
-   ================================================================ */
 
 body {
+font-family: Arial, sans-serif;
 
-    /*
-       Le fond général du site est blanc.
+background-color: var(--fond);
+color: var(--noir);
 
-       Le blanc permet de laisser respirer le contenu et évite
-       que les couleurs orange et verte soient trop présentes.
-    */
-    background-color: var(--blanc);
+line-height: 1.6;
 
-    /*
-       Couleur générale du texte.
-    */
-    color: var(--noir);
+overflow-x: hidden;
 
-    /*
-       line-height contrôle l'espace vertical entre les lignes.
-
-       1.6 signifie environ 1,6 fois la taille de la police.
-       Cela rend les paragraphes plus faciles à lire.
-    */
-    line-height: 1.6;
-
-    /*
-       Empêche l'apparition d'une barre de défilement horizontale
-       lorsqu'un élément dépasse légèrement l'écran.
-    */
-    overflow-x: hidden;
-
-    /*
-       Police utilisée sur tout le site.
-    */
-    font-family: Arial, sans-serif;
-
-    /*
-       Le texte est centré par défaut.
-
-       Les éléments qui doivent être alignés à gauche
-       seront modifiés individuellement.
-    */
-    text-align: center;
-
-    /*
-       Le body occupe toute la largeur disponible.
-    */
-    width: 100%;
 }
 
-
-/* ================================================================
-   IMAGES
-   ================================================================ */
-
-/*
-   Une image ne doit jamais dépasser la largeur
-   de son conteneur.
-
-   C'est particulièrement important sur téléphone.
-*/
 img {
-    max-width: 100%;
-
-    /*
-       display: block évite certains petits espaces
-       générés automatiquement sous les images.
-    */
-    display: block;
+max-width: 100%;
+display: block;
 }
-
-
-/* ================================================================
-   LIENS
-   ================================================================ */
 
 a {
-    /*
-       Les liens utilisent la couleur définie par leur élément
-       parent, sauf si une autre couleur est spécifiée.
-    */
-    color: inherit;
+color: inherit;
 }
 
-
-/* ================================================================
-   HEADER
-   ----------------------------------------------------------------
-   Le header contient :
-       - le logo
-       - le menu de navigation
-   ================================================================ */
-
-header {
-
-    /*
-       L'orange devient ici une couleur d'identité.
-
-       Nous ne mettons PAS tout le site en orange.
-       Cela permet de conserver un aspect plus professionnel.
-    */
-    background-color: var(--orange-principal);
-
-    /*
-       Flexbox permet de placer le logo et le menu
-       sur une même ligne.
-    */
-    display: flex;
-
-    /*
-       Le logo est placé à gauche et le menu à droite.
-    */
-    justify-content: space-between;
-
-    /*
-       Centre verticalement le logo et le menu.
-    */
-    align-items: center;
-
-    /*
-       Le header prend toute la largeur disponible.
-    */
-    width: 100%;
-
-    /*
-       Le header reste visible lorsque l'utilisateur descend
-       dans la page.
-    */
-    position: sticky;
-
-    /*
-       Le header se colle en haut de l'écran.
-    */
-    top: 0;
-
-    /*
-       z-index permet de placer le header au-dessus
-       des autres éléments de la page.
-    */
-    z-index: 1000;
-
-    /*
-       Espacement intérieur du header.
-
-       0.8rem = haut/bas
-       5% = gauche/droite
-    */
-    padding: 0.8rem 5%;
-
-    /*
-       Ombre sous le header.
-    */
-    box-shadow: var(--ombre);
+button,
+input,
+textarea {
+font: inherit;
 }
 
+/* ===================================
+4. HEADER
+=================================== */
 
-/* ================================================================
-   LOGO
-   ================================================================ */
+.header {
+width: 100%;
+
+display: flex;
+justify-content: space-between;
+align-items: center;
+
+padding: 0.8rem 6%;
+
+background-color: rgba(255, 255, 255, 0.95);
+
+border-bottom: 0.1rem solid var(--bordure);
+
+position: sticky;
+top: 0;
+z-index: 1000;
+
+box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
+
+}
+
+/* LOGO */
 
 .logo {
+display: flex;
+align-items: center;
 
-    /*
-       Flexbox permet de bien positionner l'image.
-    */
-    display: flex;
+text-decoration: none;
 
-    /*
-       Centre verticalement le logo.
-    */
-    align-items: center;
-
-    /*
-       Supprime la décoration éventuelle du lien.
-    */
-    text-decoration: none;
 }
 
-
-/*
-   Dimensions du logo.
-*/
 .logo img {
+width: 4.2rem;
+height: 4.2rem;
 
-    width: 5rem;
-    height: 5rem;
+object-fit: contain;
 
-    /*
-       contain permet de conserver les proportions
-       originales de l'image.
-
-       L'image entière reste visible et n'est pas déformée.
-    */
-    object-fit: contain;
-
-    /*
-       Nous supprimons la marge éventuelle des images.
-    */
-    margin: 0;
 }
 
+/* NAVIGATION */
 
-/* ================================================================
-   MENU DE NAVIGATION
-   ================================================================ */
+.header nav ul {
+display: flex;
+align-items: center;
 
-header nav ul {
+gap: 0.5rem;
 
-    /*
-       Supprime les puces des éléments <li>.
-    */
-    list-style: none;
+list-style: none;
 
-    /*
-       Place les éléments horizontalement.
-    */
-    display: flex;
-
-    /*
-       Centre les éléments verticalement.
-    */
-    align-items: center;
-
-    /*
-       Espace entre les liens.
-    */
-    gap: 1rem;
-
-    /*
-       Pas d'espacement supplémentaire.
-    */
-    padding: 0;
 }
 
+.header nav a {
+display: block;
 
-/*
-   Liens du menu.
-*/
-header nav a {
+padding: 0.7rem 1rem;
 
-    /*
-       Supprime le soulignement.
-    */
-    text-decoration: none;
+border-radius: 0.5rem;
 
-    /*
-       Le texte du menu est blanc sur l'orange.
-    */
-    color: var(--blanc);
+color: var(--gris-fonce);
 
-    /*
-       Rend la zone cliquable plus grande.
-    */
-    padding: 0.6rem 1rem;
+font-weight: 600;
+text-decoration: none;
 
-    /*
-       Coins légèrement arrondis.
-    */
-    border-radius: 0.3rem;
+transition: 0.3s;
 
-    /*
-       Texte en gras.
-    */
-    font-weight: bold;
-
-    /*
-       Permet d'avoir une animation douce
-       lors du changement de couleur.
-    */
-    transition:
-        background-color 0.3s ease,
-        color 0.3s ease;
 }
 
+.header nav a:hover {
+color: var(--orange);
 
-/*
-   Effet au survol du menu.
-*/
-header nav a:hover {
+background-color: #fff7e6;
 
-    /*
-       On utilise ici un orange plus foncé.
-
-       Cela permet de garder l'identité orange
-       tout en montrant clairement que le lien est actif.
-    */
-    background-color: var(--orange-fonce);
-
-    color: var(--blanc);
 }
 
-
-/*
-   Effet lorsque l'utilisateur navigue au clavier.
-*/
-header nav a:focus-visible {
-
-    /*
-       Contour blanc permettant de voir clairement
-       quel lien est sélectionné.
-    */
-    outline: 3px solid var(--blanc);
-
-    outline-offset: 3px;
+.header nav a:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+outline: 0.2rem solid var(--orange);
+outline-offset: 0.2rem;
 }
 
-
-/* ================================================================
-   CONTENU PRINCIPAL
-   ================================================================ */
+/* ===================================
+5. CONTENU PRINCIPAL
+=================================== */
 
 main {
+width: min(90%, 75rem);
 
-    /*
-       Le contenu occupe 90% de la largeur de l'écran,
-       mais ne dépasse jamais 75rem.
+margin: 0 auto;
 
-       min() choisit automatiquement la plus petite valeur.
+padding: 3rem 0 6rem;
 
-       Cela permet d'avoir un contenu confortable
-       sur les grands écrans.
-    */
-    width: min(90%, 75rem);
-
-    /*
-       auto à gauche et à droite permet de centrer le contenu.
-    */
-    margin: 0 auto;
-
-    /*
-       Espacement vertical.
-    */
-    padding: 4rem 0;
 }
 
+/* ===================================
+6. STYLE GÉNÉRAL DES SECTIONS
+=================================== */
 
-/* ================================================================
-   SECTIONS
-   ================================================================ */
-
-section {
-
-    /*
-       Espace entre les différentes sections.
-    */
-    margin-bottom: 5rem;
-
-    /*
-       Espace intérieur.
-    */
-    padding: 2rem 0;
+.section {
+margin-top: 7rem;
 }
 
+.section-introduction {
+max-width: 42rem;
 
-/*
-   Titres des grandes sections.
-*/
-section h2 {
+margin: 0 auto 3.5rem;
 
-    /*
-       Espace sous le titre.
-    */
-    margin-bottom: 1rem;
+text-align: center;
 
-    /*
-       Taille du titre.
-    */
-    font-size: 2rem;
-
-    /*
-       Le vert est utilisé pour les titres importants.
-
-       Cela crée une bonne séparation avec l'orange du header.
-    */
-    color: var(--vert);
 }
 
+.section-introduction h2,
+.apropos h2,
+.contact-informations h2 {
+font-size: clamp(2rem, 4vw, 3.2rem);
 
-/* ================================================================
-   SECTION ACCUEIL
-   ================================================================ */
+line-height: 1.15;
 
-.section-accueil {
+margin-bottom: 1rem;
 
-    /*
-       La section d'accueil possède un fond gris très léger.
-
-       Pourquoi ?
-
-       Parce que nous voulons éviter d'utiliser encore de l'orange.
-       L'orange reste ainsi réservé aux éléments d'identité.
-    */
-    background-color: var(--gris);
-
-    /*
-       Espacement intérieur.
-    */
-    padding: 5rem 1rem;
-
-    /*
-       Coins arrondis.
-    */
-    border-radius: var(--radius);
 }
 
+.section-introduction > p:last-child {
+color: var(--gris);
 
-/*
-   Grand titre "COMPUTER STORE".
-*/
-.section-accueil h1 {
+font-size: 1.05rem;
 
-    /*
-       clamp() permet d'adapter automatiquement la taille du texte.
-
-       2rem = taille minimale
-       5vw = taille qui évolue avec l'écran
-       4rem = taille maximale
-    */
-    font-size: clamp(2rem, 5vw, 4rem);
-
-    margin-bottom: 1rem;
-
-    /*
-       Vert principal.
-    */
-    color: var(--vert);
 }
 
+/* PETIT TITRE AU-DESSUS DES SECTIONS */
 
-/*
-   Texte de présentation.
-*/
-.section-accueil p {
+.section-eyebrow {
+margin-bottom: 0.8rem;
 
-    /*
-       Limite la largeur du paragraphe.
+color: var(--orange);
 
-       Un texte trop large est difficile à lire.
-    */
-    max-width: 45rem;
+font-size: 0.8rem;
+font-weight: 800;
 
-    /*
-       Centre le paragraphe.
-    */
-    margin: 0 auto 2rem;
+letter-spacing: 0.12rem;
+
 }
 
+/* ===================================
+7. HERO
+=================================== */
 
-/* ================================================================
-   BOUTON PRINCIPAL
-   ================================================================ */
+.hero {
+min-height: 34rem;
+
+display: flex;
+align-items: center;
+
+padding: 4rem;
+
+background:
+    radial-gradient(
+        circle at top right,
+        rgba(245, 166, 35, 0.18),
+        transparent 35%
+    ),
+    var(--blanc);
+
+border: 0.1rem solid var(--bordure);
+
+border-radius: 1.5rem;
+
+box-shadow: var(--ombre);
+
+}
+
+.hero-contenu {
+width: 100%;
+
+display: grid;
+grid-template-columns: 1.1fr 0.9fr;
+
+align-items: center;
+
+gap: 3rem;
+
+}
+
+/* TEXTE HERO */
+
+.hero-badge {
+display: inline-block;
+
+margin-bottom: 1.2rem;
+padding: 0.45rem 0.9rem;
+
+border-radius: 2rem;
+
+background-color: #fff7e6;
+
+color: #b76e00;
+
+font-size: 0.9rem;
+font-weight: bold;
+
+}
+
+.hero h1 {
+max-width: 42rem;
+
+margin-bottom: 1.5rem;
+
+font-size: clamp(2.8rem, 6vw, 5rem);
+
+line-height: 1.05;
+letter-spacing: -0.08rem;
+
+}
+
+.hero-description {
+max-width: 38rem;
+
+margin-bottom: 2rem;
+
+color: var(--gris);
+
+font-size: 1.1rem;
+
+}
+
+/* BOUTONS HERO */
+
+.hero-actions {
+display: flex;
+flex-wrap: wrap;
+
+gap: 1rem;
+
+}
+
+.btn {
+display: inline-flex;
+justify-content: center;
+align-items: center;
+
+gap: 0.7rem;
+
+padding: 0.9rem 1.4rem;
+
+border-radius: 0.7rem;
+
+font-weight: bold;
+
+text-decoration: none;
+
+transition: 0.3s;
+
+}
 
 .btn-principal {
+background-color: var(--orange);
 
-    /*
-       Un lien est normalement un élément inline.
+color: var(--blanc);
 
-       inline-block permet de lui appliquer correctement
-       un padding et une taille.
-    */
-    display: inline-block;
+box-shadow: 0 0.5rem 1rem rgba(245, 166, 35, 0.25);
 
-    /*
-       Le vert est réservé aux actions.
-
-       Ici, "Découvrir nos produits" est une action importante.
-    */
-    background-color: var(--vert);
-
-    /*
-       Texte blanc sur le vert.
-    */
-    color: var(--blanc);
-
-    /*
-       Suppression du soulignement.
-    */
-    text-decoration: none;
-
-    /*
-       Espacement intérieur.
-    */
-    padding: 0.8rem 1.5rem;
-
-    /*
-       Coins arrondis.
-    */
-    border-radius: var(--radius);
-
-    /*
-       Texte en gras.
-    */
-    font-weight: bold;
-
-    /*
-       Animation douce.
-    */
-    transition:
-        transform 0.3s ease,
-        background-color 0.3s ease;
 }
 
-
-/*
-   Effet lorsque la souris passe sur le bouton.
-*/
 .btn-principal:hover {
+background-color: var(--orange-fonce);
 
-    /*
-       Utilisation du vert foncé.
-    */
-    background-color: var(--vert-fonce);
+transform: translateY(-0.2rem);
 
-    /*
-       Le bouton monte légèrement.
-    */
-    transform: translateY(-2px);
+}
+
+.btn-secondaire {
+border: 0.1rem solid var(--bordure);
+
+background-color: var(--blanc);
+
+color: var(--noir);
+
+}
+
+.btn-secondaire:hover {
+background-color: var(--fond-secondaire);
+}
+
+/* IMAGE HERO */
+
+.hero-image {
+display: flex;
+justify-content: center;
+align-items: center;
+
+min-height: 25rem;
+
+padding: 2rem;
+
+border-radius: 1.5rem;
+
+background:
+    linear-gradient(
+        135deg,
+        rgba(245, 166, 35, 0.16),
+        rgba(22, 128, 60, 0.1)
+    );
+
+}
+
+.hero-image img {
+width: 100%;
+max-height: 24rem;
+
+object-fit: contain;
+
+transition: transform 0.4s ease;
+
+}
+
+.hero:hover .hero-image img {
+transform: scale(1.04);
+}
+
+/* ===================================
+8. À PROPOS
+=================================== */
+
+.apropos {
+display: grid;
+grid-template-columns: 1fr 1fr;
+
+align-items: center;
+
+gap: 5rem;
+
+}
+
+.apropos-image {
+display: flex;
+justify-content: center;
+align-items: center;
+
+min-height: 28rem;
+
+padding: 2rem;
+
+border-radius: 1.5rem;
+
+background-color: var(--blanc);
+
+box-shadow: var(--ombre);
+
+}
+
+.apropos-image img {
+max-height: 23rem;
+
+object-fit: contain;
+
+}
+
+.apropos-contenu > p:not(.section-eyebrow) {
+margin-bottom: 1.2rem;
+
+color: var(--gris);
+
+}
+
+.lien-section {
+display: inline-flex;
+
+align-items: center;
+
+gap: 0.5rem;
+
+margin-top: 0.5rem;
+
+color: var(--vert);
+
+font-weight: bold;
+
+text-decoration: none;
+
+}
+
+.lien-section:hover {
+color: var(--vert-fonce);
+}
+
+/* ===================================
+9. AVANTAGES
+=================================== */
+
+.avantages {
+padding: 5rem 4rem;
+
+background-color: var(--blanc);
+
+border-radius: 1.5rem;
+
+border: 0.1rem solid var(--bordure);
+
+}
+
+.avantages-container {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+
+gap: 2rem;
+
+}
+
+.avantage {
+padding: 1.8rem;
+
+border: 0.1rem solid var(--bordure);
+
+border-radius: 1rem;
+
+background-color: var(--fond);
+
+transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+
+}
+
+.avantage:hover {
+transform: translateY(-0.4rem);
+
+box-shadow: var(--ombre);
+
+}
+
+.avantage-icon {
+width: 3.5rem;
+height: 3.5rem;
+
+display: grid;
+place-items: center;
+
+margin-bottom: 1.2rem;
+
+border-radius: 1rem;
+
+background-color: #fff7e6;
+
+font-size: 1.5rem;
+
+}
+
+.avantage h3 {
+margin-bottom: 0.6rem;
+
+font-size: 1.25rem;
+
+}
+
+.avantage p {
+color: var(--gris);
+}
+
+/* ===================================
+10. PRODUITS
+=================================== */
+
+.produits-container {
+display: grid;
+
+grid-template-columns: repeat(3, 1fr);
+
+gap: 2rem;
+
+}
+
+/* CARTE PRODUIT */
+
+.produit {
+display: flex;
+flex-direction: column;
+
+overflow: hidden;
+
+background-color: var(--blanc);
+
+border: 0.1rem solid var(--bordure);
+
+border-radius: 1rem;
+
+box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.04);
+
+transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+
+}
+
+.produit:hover {
+transform: translateY(-0.5rem);
+
+box-shadow: var(--ombre-hover);
+
+}
+
+/* IMAGE PRODUIT */
+
+.produit-image {
+position: relative;
+
+height: 15rem;
+
+display: flex;
+justify-content: center;
+align-items: center;
+
+padding: 1.5rem;
+
+background-color: var(--fond-secondaire);
+
+}
+
+.produit-image img {
+width: 100%;
+height: 100%;
+
+object-fit: contain;
+
+transition: transform 0.4s;
+
+}
+
+.produit:hover .produit-image img {
+transform: scale(1.06);
+}
+
+/* BADGE */
+
+.badge-produit {
+position: absolute;
+
+top: 1rem;
+left: 1rem;
+
+z-index: 1;
+
+padding: 0.35rem 0.7rem;
+
+border-radius: 2rem;
+
+background-color: var(--orange);
+
+color: var(--blanc);
+
+font-size: 0.75rem;
+font-weight: bold;
+
+}
+
+.badge-produit.promotion {
+background-color: var(--vert);
+}
+
+/* CONTENU PRODUIT */
+
+.produit-contenu {
+flex: 1;
+
+display: flex;
+flex-direction: column;
+
+padding: 1.5rem;
+
+}
+
+.categorie {
+margin-bottom: 0.5rem;
+
+color: var(--gris);
+
+font-size: 0.85rem;
+
+}
+
+.produit h3 {
+margin-bottom: 0.8rem;
+
+font-size: 1.3rem;
+
+}
+
+.produit-description {
+margin-bottom: 1.5rem;
+
+color: var(--gris);
+
+}
+
+/* BAS DE CARTE */
+
+.produit-footer {
+margin-top: auto;
+
+display: flex;
+justify-content: space-between;
+align-items: center;
+
+gap: 1rem;
+
+}
+
+.prix {
+color: var(--vert);
+
+font-size: 1.1rem;
+font-weight: bold;
+
+}
+
+.produit button {
+border: none;
+
+padding: 0.7rem 1rem;
+
+border-radius: 0.6rem;
+
+background-color: var(--noir);
+
+color: var(--blanc);
+
+cursor: pointer;
+
+font-weight: bold;
+
+transition: 0.3s;
+
+}
+
+.produit button:hover {
+background-color: var(--orange);
+
+transform: translateY(-0.1rem);
+
+}
+
+/* ===================================
+11. CONTACT
+=================================== */
+
+.contact-section {
+display: grid;
+grid-template-columns: 0.85fr 1.15fr;
+
+gap: 4rem;
+
+align-items: start;
+
+padding: 4rem;
+
+background-color: var(--blanc);
+
+border: 0.1rem solid var(--bordure);
+
+border-radius: 1.5rem;
+
+box-shadow: var(--ombre);
+
+}
+
+.contact-informations > p:not(.section-eyebrow) {
+margin-bottom: 2rem;
+
+color: var(--gris);
+
+}
+
+/* INFORMATIONS CONTACT */
+
+.contact-details {
+display: flex;
+flex-direction: column;
+
+gap: 1rem;
+
+}
+
+.contact-details a {
+display: flex;
+align-items: center;
+
+gap: 1rem;
+
+padding: 1rem;
+
+border: 0.1rem solid var(--bordure);
+
+border-radius: 0.8rem;
+
+text-decoration: none;
+
+transition: 0.3s;
+
+}
+
+.contact-details a:hover {
+border-color: var(--orange);
+
+background-color: #fffaf0;
+
+}
+
+.contact-details > a > span {
+width: 2.8rem;
+height: 2.8rem;
+
+display: grid;
+place-items: center;
+
+border-radius: 0.7rem;
+
+background-color: var(--fond-secondaire);
+
+font-size: 1.2rem;
+
+}
+
+.contact-details div {
+display: flex;
+flex-direction: column;
+}
+
+.contact-details small {
+color: var(--gris);
+}
+
+/* FORMULAIRE */
+
+.formulaire-container {
+width: 100%;
+}
+
+fieldset {
+border: none;
+}
+
+legend {
+margin-bottom: 1.5rem;
+
+font-size: 1.4rem;
+font-weight: bold;
+
+}
+
+.form-row {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+
+gap: 1rem;
+
+}
+
+.contact {
+display: flex;
+flex-direction: column;
+
+gap: 0.5rem;
+
+margin-bottom: 1.2rem;
+
+}
+
+.contact label {
+font-size: 0.95rem;
+
+font-weight: bold;
+
+}
+
+.contact input,
+.contact textarea {
+width: 100%;
+
+padding: 0.9rem 1rem;
+
+border: 0.1rem solid var(--bordure);
+
+border-radius: 0.6rem;
+
+background-color: var(--fond);
+
+color: var(--noir);
+
+outline: none;
+
+transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+
+}
+
+.contact textarea {
+resize: vertical;
+
+min-height: 8rem;
+
+}
+
+.contact input:focus,
+.contact textarea:focus {
+border-color: var(--orange);
+
+box-shadow: 0 0 0 0.2rem rgba(245, 166, 35, 0.15);
+
+background-color: var(--blanc);
+
+}
+
+/* BOUTONS FORMULAIRE */
+
+.button-contact {
+display: flex;
+
+gap: 1rem;
+
+margin-top: 0.5rem;
+
+}
+
+.button-contact button {
+flex: 1;
+
+border: none;
+
+padding: 0.9rem 1rem;
+
+border-radius: 0.6rem;
+
+cursor: pointer;
+
+font-weight: bold;
+
+transition: 0.3s;
+
+}
+
+.button-contact button[type="submit"] {
+background-color: var(--orange);
+
+color: var(--blanc);
+
+}
+
+.button-contact button[type="submit"]:hover {
+background-color: var(--orange-fonce);
+
+transform: translateY(-0.15rem);
+
+}
+
+.button-reset {
+background-color: var(--fond-secondaire);
+
+color: var(--noir);
+
+}
+
+.button-reset:hover {
+background-color: var(--bordure);
+}
+
+/* ===================================
+12. FOOTER
+=================================== */
+
+footer {
+padding: 4rem 6% 1.5rem;
+
+background-color: var(--noir);
+
+color: var(--blanc);
+
+}
+
+.footer-container {
+width: min(100%, 75rem);
+
+margin: 0 auto;
+
+display: grid;
+grid-template-columns: 1.5fr 1fr 1fr;
+
+gap: 3rem;
+
+}
+
+.footer-brand p {
+max-width: 25rem;
+
+margin-top: 1rem;
+
+color: #b5b5b5;
+
+}
+
+.footer-logo {
+color: var(--blanc);
+
+font-size: 1.2rem;
+font-weight: bold;
+
+text-decoration: none;
+
+
+}
+
+.footer-links,
+.footer-contact {
+display: flex;
+flex-direction: column;
+
+gap: 0.7rem;
+
+}
+
+.footer-links h3,
+.footer-contact h3 {
+margin-bottom: 0.5rem;
+
+color: var(--orange);
+
+
+}
+
+.footer-links a,
+.footer-contact a {
+color: #d1d1d1;
+
+text-decoration: none;
+
+transition: 0.3s;
+
+}
+
+.footer-links a:hover,
+.footer-contact a:hover {
+color: var(--orange);
+}
+
+.footer-bottom {
+width: min(100%, 75rem);
+
+margin: 3rem auto 0;
+padding-top: 1.5rem;
+
+display: flex;
+justify-content: space-between;
+
+gap: 1rem;
+
+border-top: 0.1rem solid #333;
+
+color: #9ca3af;
+
+font-size: 0.9rem;
+}
+
+/* ===================================
+13. TABLETTE
+=================================== */
+
+@media screen and (max-width: 1000px) {
+
+.hero {
+    padding: 3rem;
+}
+
+.produits-container {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.contact-section {
+    gap: 2.5rem;
+
+    padding: 3rem;
+}
+}
+
+/* ===================================
+14. TABLETTE / PETIT ÉCRAN
+=================================== */
+
+@media screen and (max-width: 850px) {
+.apropos {
+    grid-template-columns: 1fr;
+
+    gap: 3rem;
+}
+.apropos-image {
+    min-height: 22rem;
+}
+
+.avantages-container {
+    grid-template-columns: 1fr;
+}
+
+.contact-section {
+    grid-template-columns: 1fr;
+}
+}
+
+/* ===================================
+15. MOBILE
+=================================== */
+
+@media screen and (max-width: 700px) {
+.header {
+    flex-direction: column;
+
+    gap: 0.7rem;
+
+    padding: 0.8rem 1rem;
+}
+
+.logo img {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+
+.header nav ul {
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 0.2rem;
+}
+
+.header nav a {
+    padding: 0.55rem 0.7rem;
+
+    font-size: 0.9rem;
 }
 
 
-/* ================================================================
-   SECTION À PROPOS
-   ================================================================ */
+/* CONTENU */
 
-#apropos {
+main {
+    width: 92%;
 
-    /*
-       On limite la largeur du contenu.
-    */
-    max-width: 60rem;
+    padding-top: 2rem;
+}
 
-    /*
-       Centre horizontalement la section.
-    */
+.section {
+    margin-top: 5rem;
+}
+
+
+/* HERO */
+
+.hero {
+    padding: 2rem;
+
+    min-height: auto;
+}
+
+.hero-contenu {
+    grid-template-columns: 1fr;
+
+    gap: 2rem;
+}
+
+.hero-texte {
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+}
+
+.hero-description {
     margin-left: auto;
     margin-right: auto;
 }
 
-
-/*
-   Paragraphes de la section À propos.
-*/
-#apropos p {
-
-    /*
-       Espace entre les paragraphes.
-    */
-    margin-bottom: 1rem;
+.hero-actions {
+    justify-content: center;
 }
 
+.hero-image {
+    min-height: 18rem;
 
-/* ================================================================
-   SECTION PRODUITS
-   ================================================================ */
-
-#produit > h2 {
-
-    /*
-       Espace entre le titre et les cartes.
-    */
-    margin-bottom: 2rem;
-}
-
-
-/* ================================================================
-   CONTENEUR DES PRODUITS
-   ================================================================ */
-
-/*
-   C'est ce conteneur qui organise toutes les cartes.
-*/
-.produits-container {
-
-    /*
-       Activation de CSS Grid.
-    */
-    display: grid;
-
-    /*
-       Sur grand écran :
-       3 cartes par ligne.
-    */
-    grid-template-columns: repeat(3, 1fr);
-
-    /*
-       Espace entre les cartes.
-
-       Nous utilisons gap plutôt que de grandes marges
-       sur chaque carte.
-    */
-    gap: 2rem;
-}
-
-
-/* ================================================================
-   CARTE PRODUIT
-   ================================================================ */
-
-.produit {
-
-    /*
-       IMPORTANT :
-
-       Nous utilisons maintenant le BLANC pour les cartes.
-
-       L'orange reste présent dans le header et certains éléments,
-       tandis que les cartes restent propres et lisibles.
-    */
-    background-color: var(--blanc);
-
-    /*
-       Bordure légère.
-    */
-    border: 1px solid var(--bordure);
-
-    /*
-       Coins arrondis.
-    */
-    border-radius: var(--radius);
-
-    /*
-       Ombre légère.
-    */
-    box-shadow: var(--ombre);
-
-    /*
-       Tout ce qui dépasse de la carte est masqué.
-
-       Cela permet notamment de garder les coins arrondis
-       sur les images.
-    */
-    overflow: hidden;
-
-    /*
-       Organisation verticale du contenu.
-    */
-    display: flex;
-    flex-direction: column;
-
-    /*
-       Permet aux cartes de bien gérer leur hauteur.
-    */
-    min-height: 100%;
-
-    /*
-       Animation lorsqu'on passe la souris.
-    */
-    transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
-}
-
-
-/*
-   Effet au survol de la carte.
-*/
-.produit:hover {
-
-    /*
-       La carte monte légèrement.
-    */
-    transform: translateY(-5px);
-
-    /*
-       L'ombre devient plus importante.
-    */
-    box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.2);
-}
-
-
-/* ================================================================
-   IMAGES DES PRODUITS
-   ================================================================ */
-
-.produit img {
-
-    /*
-       L'image prend toute la largeur disponible.
-    */
-    width: 100%;
-
-    /*
-       Hauteur fixe permettant d'avoir des cartes homogènes.
-    */
-    height: 12rem;
-
-    /*
-       contain permet de conserver l'image entière
-       sans la déformer.
-    */
-    object-fit: contain;
-
-    /*
-       Espacement intérieur autour de l'image.
-    */
     padding: 1rem;
-
-    /*
-       Nous supprimons la marge générale.
-    */
-    margin: 0;
 }
 
 
-/* ================================================================
-   CONTENU DES CARTES
-   ================================================================ */
+/* À PROPOS */
 
-.produit-contenu {
+.apropos {
+    text-align: center;
+}
 
-    /*
-       Espacement intérieur.
-    */
-    padding: 1.2rem;
 
-    /*
-       Organisation verticale.
-    */
-    display: flex;
+/* AVANTAGES */
+
+.avantages {
+    padding: 3rem 1.5rem;
+}
+
+
+/* PRODUITS */
+
+.produits-container {
+    grid-template-columns: 1fr;
+}
+
+.produit-image {
+    height: 17rem;
+}
+
+
+/* CONTACT */
+
+.contact-section {
+    padding: 2rem 1.5rem;
+}
+
+.form-row {
+    grid-template-columns: 1fr;
+}
+
+.button-contact {
+    flex-direction: column;
+}
+
+
+/* FOOTER */
+
+.footer-container {
+    grid-template-columns: 1fr;
+
+    text-align: center;
+}
+
+.footer-brand p {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.footer-bottom {
     flex-direction: column;
 
-    /*
-       Le contenu prend l'espace disponible.
-    */
-    flex: 1;
+    text-align: center;
+}
 }
 
+/* ===================================
+16. PETITS TÉLÉPHONES
+=================================== */
 
-/*
-   Nom du produit.
-*/
-.produit h3 {
+@media screen and (max-width: 480px) {
+.header nav a {
+    padding: 0.5rem;
 
-    /*
-       Vert principal pour attirer l'attention
-       tout en restant cohérent avec les boutons.
-    */
-    color: var(--vert);
-
-    margin-bottom: 0.7rem;
-
-    font-size: 1.25rem;
+    font-size: 0.85rem;
 }
 
-
-/*
-   Description du produit.
-*/
-.produit p {
-
-    margin-bottom: 1rem;
+.hero {
+    padding: 1.5rem;
 }
 
-
-/* ================================================================
-   PRIX
-   ================================================================ */
-
-.prix {
-
-    /*
-       Le prix est important : on le rend plus visible.
-    */
-    font-size: 1.2rem;
-
-    font-weight: bold;
-
-    /*
-       Vert pour conserver la cohérence avec les actions.
-    */
-    color: var(--vert);
-}
-
-
-/* ================================================================
-   BOUTONS
-   ================================================================ */
-
-button {
-
-    /*
-       Espacement intérieur.
-
-       Cela rend le bouton plus confortable à utiliser.
-    */
-    padding: 0.7rem 1.2rem;
-
-    /*
-       Bordure verte.
-    */
-    border: 1px solid var(--vert);
-
-    /*
-       Coins arrondis.
-    */
-    border-radius: var(--radius);
-
-    /*
-       Vert = couleur des actions.
-    */
-    background-color: var(--vert);
-
-    /*
-       Blanc = meilleur contraste avec le vert.
-    */
-    color: var(--blanc);
-
-    /*
-       Transforme le curseur en main.
-    */
-    cursor: pointer;
-
-    /*
-       Texte en gras.
-    */
-    font-weight: bold;
-
-    /*
-       Animation douce.
-    */
-    transition:
-        background-color 0.3s ease,
-        transform 0.3s ease;
-}
-
-
-/*
-   Effet au survol du bouton.
-*/
-button:hover {
-
-    /*
-       Passage du vert principal au vert foncé.
-    */
-    background-color: var(--vert-fonce);
-
-    /*
-       Petit mouvement vers le haut.
-    */
-    transform: translateY(-2px);
-}
-
-
-/*
-   Accessibilité clavier.
-*/
-button:focus-visible {
-
-    /*
-       Le contour orange permet de bien voir
-       le bouton sélectionné.
-    */
-    outline: 3px solid var(--orange-principal);
-
-    outline-offset: 3px;
-}
-
-
-/* ================================================================
-   SECTION CONTACT
-   ================================================================ */
-
-#contact {
-
-    /*
-       Gris clair.
-
-       Cette couleur crée une séparation visuelle
-       sans ajouter une nouvelle couleur forte.
-    */
-    background-color: var(--gris);
-
-    /*
-       Coins arrondis.
-    */
-    border-radius: var(--radius);
-
-    /*
-       Espacement intérieur.
-    */
-    padding: 3rem 1rem;
-}
-
-
-/* ================================================================
-   FORMULAIRE
-   ================================================================ */
-
-#contact form {
-
-    /*
-       Le formulaire ne dépasse jamais 40rem.
-    */
-    width: min(100%, 40rem);
-
-    /*
-       Centre horizontalement le formulaire.
-    */
-    margin: 2rem auto 0;
-}
-
-
-/* ================================================================
-   FIELDSET
-   ================================================================ */
-
-fieldset {
-
-    /*
-       Suppression de la bordure automatique.
-    */
-    border: none;
-
-    /*
-       Suppression du padding automatique.
-    */
-    padding: 0;
-}
-
-
-/*
-   Titre du formulaire.
-*/
-legend {
-
-    /*
-       Le legend prend toute la largeur.
-    */
-    width: 100%;
-
-    margin-bottom: 1.5rem;
-
-    /*
-       Vert pour rester cohérent avec les boutons
-       et les titres.
-    */
-    color: var(--vert);
-
-    font-size: 1.5rem;
-
-    font-weight: bold;
-}
-
-
-/* ================================================================
-   CHAMPS DU FORMULAIRE
-   ================================================================ */
-
-.contact {
-
-    /*
-       Les éléments sont placés verticalement.
-
-       LABEL
-       INPUT
-    */
-    display: flex;
+.hero-actions {
     flex-direction: column;
-
-    /*
-       Alignement à gauche.
-    */
-    text-align: left;
-
-    /*
-       Espace entre les différents champs.
-    */
-    margin-bottom: 1.2rem;
 }
 
-
-/*
-   Labels.
-*/
-.contact label {
-
-    margin-bottom: 0.4rem;
-
-    font-weight: bold;
-}
-
-
-/*
-   Champs input.
-*/
-.contact input {
-
-    /*
-       Le champ prend toute la largeur.
-    */
+.btn {
     width: 100%;
-
-    /*
-       Espacement intérieur.
-    */
-    padding: 0.8rem 1rem;
-
-    /*
-       Bordure grise.
-    */
-    border: 1px solid #BBBBBB;
-
-    /*
-       Coins arrondis.
-    */
-    border-radius: 0.4rem;
-
-    /*
-       Taille du texte.
-    */
-    font-size: 1rem;
-
-    /*
-       Fond blanc.
-
-       Le blanc contraste avec le gris de la section contact.
-    */
-    background-color: var(--blanc);
-
-    /*
-       Animation lorsqu'on clique dans le champ.
-    */
-    transition:
-        border-color 0.3s ease,
-        box-shadow 0.3s ease;
 }
 
-
-/*
-   État du champ lorsqu'il est sélectionné.
-*/
-.contact input:focus {
-
-    /*
-       Bordure verte.
-    */
-    border-color: var(--vert);
-
-    /*
-       Supprime le contour automatique.
-    */
-    outline: none;
-
-    /*
-       Légère ombre verte.
-    */
-    box-shadow: 0 0 0 3px rgb(0 121 0 / 0.15);
+.hero-image {
+    min-height: 15rem;
 }
 
-
-/* ================================================================
-   BOUTONS DU FORMULAIRE
-   ================================================================ */
-
-.button_contact {
-
-    /*
-       Les boutons sont placés horizontalement.
-    */
-    display: flex;
-
-    /*
-       Centre les boutons.
-    */
-    justify-content: center;
-
-    /*
-       Espace entre les boutons.
-    */
-    gap: 1rem;
-
-    margin-top: 1.5rem;
+.produit-footer {
+    flex-direction: column;
+    align-items: stretch;
 }
 
-
-/* ================================================================
-   FOOTER
-   ================================================================ */
-
-footer {
-
-    /*
-       Fond sombre.
-
-       Cela permet de terminer visuellement la page.
-    */
-    background-color: var(--noir);
-
-    /*
-       Texte blanc sur fond sombre.
-    */
-    color: var(--blanc);
-
-    /*
-       Espacement intérieur.
-    */
-    padding: 2rem 1rem;
+.produit-footer button {
+    width: 100%;
 }
-
-
-/*
-   Navigation du footer.
-*/
-footer nav {
-
-    margin-top: 1rem;
-
-    /*
-       Place les liens horizontalement.
-    */
-    display: flex;
-
-    justify-content: center;
-
-    /*
-       Espace entre les liens.
-    */
-    gap: 1.5rem;
-}
-
-
-/*
-   Liens du footer.
-*/
-footer a {
-
-    color: var(--blanc);
-
-    text-decoration: none;
-
-    font-weight: bold;
-
-    /*
-       Animation douce.
-    */
-    transition: color 0.3s ease;
-}
-
-
-/*
-   Survol des liens du footer.
-*/
-footer a:hover {
-
-    /*
-       Retour à l'orange de l'identité visuelle.
-    */
-    color: var(--orange-principal);
-
-    text-decoration: underline;
-}
-
-
-/* ================================================================
-   RESPONSIVE DESIGN — TABLETTE
-   ----------------------------------------------------------------
-   Cette partie s'applique lorsque la largeur de l'écran
-   est inférieure ou égale à 900 pixels.
-   ================================================================ */
-
-@media (max-width: 900px) {
-
-    /*
-       Sur tablette :
-
-       3 cartes deviennent 2 cartes par ligne.
-
-       Cela donne davantage d'espace à chaque produit.
-    */
-    .produits-container {
-
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-}
-
-
-/* ================================================================
-   RESPONSIVE DESIGN — TÉLÉPHONE
-   ----------------------------------------------------------------
-   Cette partie s'applique lorsque la largeur de l'écran
-   est inférieure ou égale à 600 pixels.
-   ================================================================ */
-
-@media (max-width: 600px) {
-
-
-    /* ============================================================
-       HEADER SUR MOBILE
-       ============================================================ */
-
-    /*
-       Le logo et le menu passent l'un sous l'autre.
-
-       Sur un petit écran, il n'y a pas assez de place
-       pour les garder côte à côte.
-    */
-    header {
-
-        flex-direction: column;
-
-        gap: 1rem;
-
-        padding: 0.8rem 1rem;
-    }
-
-
-    /*
-       Logo légèrement plus petit.
-    */
-    .logo img {
-
-        width: 4rem;
-        height: 4rem;
-    }
-
-
-    /*
-       Le menu peut revenir à la ligne si nécessaire.
-    */
-    header nav ul {
-
-        flex-wrap: wrap;
-
-        justify-content: center;
-
-        gap: 0.3rem;
-    }
-
-
-    /*
-       Liens légèrement plus petits.
-    */
-    header nav a {
-
-        padding: 0.5rem 0.7rem;
-
-        font-size: 0.9rem;
-    }
-
-
-    /* ============================================================
-       CONTENU PRINCIPAL
-       ============================================================ */
-
-    main {
-
-        /*
-           On utilise un peu plus de largeur sur mobile.
-        */
-        width: 92%;
-
-        padding: 2rem 0;
-    }
-
-
-    /* ============================================================
-       SECTIONS
-       ============================================================ */
-
-    section {
-
-        margin-bottom: 3rem;
-
-        padding: 1.5rem 0;
-    }
-
-
-    /*
-       Titres plus petits sur téléphone.
-    */
-    section h2 {
-
-        font-size: 1.6rem;
-    }
-
-
-    /* ============================================================
-       PRODUITS SUR MOBILE
-       ============================================================ */
-
-    /*
-       Une seule carte par ligne.
-
-       C'est beaucoup plus confortable sur un téléphone.
-    */
-    .produits-container {
-
-        grid-template-columns: 1fr;
-
-        gap: 1.5rem;
-    }
-
-
-    /*
-       Images légèrement plus petites.
-    */
-    .produit img {
-
-        height: 10rem;
-    }
-
-
-    /* ============================================================
-       FORMULAIRE SUR MOBILE
-       ============================================================ */
-
-    /*
-       Les boutons sont maintenant empilés verticalement.
-
-       Cela facilite leur utilisation avec le doigt.
-    */
-    .button_contact {
-
-        flex-direction: column;
-    }
-
-
-    /*
-       Chaque bouton prend toute la largeur.
-    */
-    .button_contact button {
-
-        width: 100%;
-
-        margin: 0;
-    }
-
-
-    /* ============================================================
-       FOOTER SUR MOBILE
-       ============================================================ */
-
-    /*
-       Les liens du footer sont également empilés.
-    */
-    footer nav {
-
-        flex-direction: column;
-
-        gap: 0.7rem;
-    }
-
 }
