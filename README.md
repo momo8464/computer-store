@@ -1,58 +1,406 @@
 # 💻 COMPUTER STORE
 
-Bienvenue sur **Computer Store**, un site web de présentation et de vente de matériel informatique.
+Bienvenue sur **Computer Store**, un site web moderne de présentation de matériel informatique.
 
-Le projet a été réalisé avec **HTML5 et CSS3**, avec une attention particulière portée à la structure du code, au design responsive et à l'accessibilité.
+Le projet a été conçu avec une approche orientée **UI/UX**, afin de proposer une interface claire, moderne, responsive et agréable à utiliser.
+
+Computer Store présente une sélection d'ordinateurs adaptés aux **études, au travail, aux projets professionnels et au divertissement**.
 
 ---
 
 ## 📌 Présentation du projet
 
-**Computer Store** est un site web permettant de présenter différents produits informatiques tels que des ordinateurs portables et des ordinateurs de bureau.
+**Computer Store** est un site web de présentation de produits informatiques.
 
-Le site contient plusieurs sections :
+Le site permet aux utilisateurs de découvrir différents ordinateurs et de naviguer facilement entre plusieurs sections grâce à une interface simple et structurée.
 
-* 🏠 **Accueil** — présentation générale du site
-* ℹ️ **À propos** — présentation de Computer Store
-* 💻 **Produits** — présentation des différents ordinateurs
-* 📩 **Contact** — formulaire permettant à l'utilisateur de saisir ses coordonnées
-* 📞 **Footer** — informations de contact
+Le projet contient notamment :
 
----
-
-## 🎯 Objectifs du projet
-
-Ce projet a été réalisé afin de mettre en pratique les connaissances acquises en :
-
-* HTML5
-* CSS3
-* Flexbox
-* CSS Grid
-* Responsive Design
-* Accessibilité HTML
-* Organisation d'un projet web
-* Hébergement avec GitHub Pages
-
-L'objectif principal est de créer un site **simple, propre, responsive et facilement compréhensible**.
+* 🏠 Une section d'accueil moderne avec un **Hero**
+* ℹ️ Une section **À propos**
+* ⚡ Une section présentant les **avantages de Computer Store**
+* 💻 Une section de présentation des **produits**
+* 🏷️ Des cartes produits avec prix et badges
+* 📩 Un formulaire de contact
+* 📞 Des informations de contact
+* 🦶 Un footer complet avec navigation et coordonnées
 
 ---
 
-## 🛠️ Technologies utilisées
+# 🎯 Objectifs du projet
 
-| Technologie   | Utilisation               |
-| ------------- | ------------------------- |
-| HTML5         | Structure du site         |
-| CSS3          | Design et mise en page    |
-| Flexbox       | Alignement des éléments   |
-| CSS Grid      | Organisation des produits |
-| Media Queries | Adaptation aux écrans     |
-| Git           | Gestion des versions      |
-| GitHub        | Hébergement du projet     |
-| GitHub Pages  | Mise en ligne du site     |
+Ce projet a été réalisé afin de mettre en pratique différentes compétences en développement web.
+
+Les principaux objectifs sont :
+
+* Créer une interface moderne et professionnelle
+* Améliorer l'expérience utilisateur
+* Organiser correctement une page HTML
+* Utiliser des balises HTML sémantiques
+* Créer une mise en page responsive
+* Utiliser Flexbox et CSS Grid
+* Améliorer l'accessibilité du site
+* Organiser proprement le code HTML et CSS
+* Préparer le projet pour une évolution future avec JavaScript
+
+L'objectif principal est de créer un site :
+
+> **Simple, moderne, responsive et agréable à utiliser.**
 
 ---
 
-## 📁 Structure du projet
+# 🛠️ Technologies utilisées
+
+| Technologie   | Utilisation                           |
+| ------------- | ------------------------------------- |
+| HTML5         | Structure du site                     |
+| CSS3          | Design et mise en page                |
+| Flexbox       | Alignement des éléments               |
+| CSS Grid      | Organisation des produits et sections |
+| Media Queries | Adaptation aux différents écrans      |
+| Variables CSS | Gestion des couleurs                  |
+| Git           | Gestion des versions                  |
+| GitHub        | Hébergement du code                   |
+| GitHub Pages  | Mise en ligne du site                 |
+
+---
+
+# 🧱 Structure du site
+
+Le site est organisé autour de plusieurs sections principales.
+
+```text
+HEADER
+│
+├── Logo
+│
+└── Navigation
+    ├── Accueil
+    ├── À propos
+    ├── Produits
+    └── Contact
+
+
+MAIN
+│
+├── 🏠 Accueil / Hero
+│
+├── ℹ️ À propos
+│
+├── ⚡ Nos avantages
+│
+├── 💻 Nos produits
+│
+└── 📩 Contact
+
+
+FOOTER
+│
+├── Présentation de Computer Store
+│
+├── Navigation
+│
+├── Informations de contact
+│
+└── Copyright
+```
+
+---
+
+# 🏠 Section Accueil
+
+La page commence par une section **Hero** moderne.
+
+Elle contient :
+
+* un badge de présentation ;
+* un titre principal ;
+* une description ;
+* un bouton vers les produits ;
+* un bouton pour découvrir davantage le site ;
+* une image représentant un ordinateur.
+
+Exemple :
+
+```text
+💻 Votre partenaire informatique
+
+La technologie adaptée
+à vos besoins.
+
+[ Découvrir nos produits ]  [ En savoir plus ]
+```
+
+Cette section permet à l'utilisateur de comprendre rapidement l'objectif du site dès son arrivée.
+
+---
+
+# ℹ️ Section À propos
+
+La section **À propos** présente Computer Store et son objectif.
+
+Elle explique que le site propose du matériel informatique destiné :
+
+* aux étudiants ;
+* aux professionnels ;
+* aux passionnés de technologie ;
+* aux utilisateurs recherchant du matériel adapté à leurs besoins.
+
+La section contient également un lien permettant d'accéder directement aux produits.
+
+---
+
+# ⚡ Pourquoi choisir Computer Store ?
+
+Une nouvelle section présente les principaux avantages de Computer Store.
+
+Elle met en avant trois éléments :
+
+### ⚡ Performance
+
+Des ordinateurs adaptés aux tâches quotidiennes et aux besoins plus exigeants.
+
+### ✓ Qualité
+
+Une sélection de matériel pensée pour proposer une expérience fiable et agréable.
+
+### 💬 Accompagnement
+
+Une aide permettant aux utilisateurs de mieux choisir le matériel correspondant à leurs besoins.
+
+Cette section améliore l'expérience utilisateur en présentant clairement les points forts du site.
+
+---
+
+# 💻 Section Produits
+
+La section Produits présente différents ordinateurs sous forme de **cartes modernes**.
+
+Chaque carte peut contenir :
+
+* une image ;
+* un badge, par exemple **Nouveau** ;
+* le nom du produit ;
+* une description ;
+* le prix ;
+* un bouton d'action.
+
+Exemple :
+
+```text
+┌────────────────────────────┐
+│         NOUVEAU            │
+│                            │
+│       🖥️ IMAGE PRODUIT      │
+│                            │
+├────────────────────────────┤
+│ Ordinateur portable        │
+│                            │
+│ Description du produit...  │
+│                            │
+│ 250 000 FCFA               │
+│                            │
+│      [ Acheter → ]         │
+└────────────────────────────┘
+```
+
+Les produits sont organisés à l'aide de **CSS Grid** afin de s'adapter automatiquement aux différentes tailles d'écran.
+
+---
+
+# 🎨 Design et approche UI/UX
+
+Le nouveau design du site a été pensé pour être :
+
+* ✨ moderne ;
+* 💻 professionnel ;
+* 📱 responsive ;
+* 🎯 facile à comprendre ;
+* 🧭 simple à naviguer ;
+* 👀 agréable visuellement.
+
+L'interface utilise notamment :
+
+* des espaces réguliers entre les éléments ;
+* des cartes avec coins arrondis ;
+* des boutons visuellement distincts ;
+* des effets au survol ;
+* une hiérarchie claire entre les titres et les textes ;
+* des sections bien séparées ;
+* des couleurs cohérentes.
+
+L'objectif est d'améliorer à la fois l'apparence du site et l'expérience de l'utilisateur.
+
+---
+
+# 🎨 Identité visuelle
+
+Le site utilise principalement une identité visuelle basée sur des couleurs modernes.
+
+Les variables CSS permettent de centraliser la gestion des couleurs.
+
+Exemple :
+
+```css
+:root {
+    --orange-principal: #F5A900;
+    --vert: #007900;
+    --blanc: #FFFFFF;
+    --noir: #222222;
+    --gris: #F3F3F3;
+}
+```
+
+### 🟠 Orange
+
+Utilisé pour mettre en avant certains éléments importants de l'interface et renforcer l'identité visuelle du site.
+
+### 🟢 Vert
+
+Utilisé principalement pour les actions importantes, certains boutons et éléments interactifs.
+
+### ⚪ Blanc
+
+Permet de garder une interface claire, propre et facile à lire.
+
+### ⚫ Noir et gris
+
+Utilisés pour les textes, les descriptions et la création d'une bonne hiérarchie visuelle.
+
+---
+
+# 📩 Section Contact
+
+La section Contact permet à l'utilisateur d'envoyer un message.
+
+Le formulaire contient notamment :
+
+* Nom
+* Prénom
+* Adresse e-mail
+* Numéro de téléphone
+* Message
+
+Les champs utilisent des balises `label` afin d'améliorer l'accessibilité.
+
+Exemple :
+
+```html
+<label for="mail">
+    Adresse e-mail
+</label>
+
+<input
+    type="email"
+    id="mail"
+    name="mail"
+    placeholder="exemple@email.com"
+    autocomplete="email"
+    required
+>
+```
+
+Le formulaire propose également deux boutons :
+
+* **Envoyer le message**
+* **Effacer**
+
+⚠️ Pour le moment, le formulaire est uniquement présent côté front-end. Les informations ne sont pas encore envoyées vers un serveur.
+
+---
+
+# 🦶 Footer
+
+Le footer a été amélioré afin de fournir davantage d'informations.
+
+Il contient :
+
+### Computer Store
+
+Une courte présentation du site.
+
+### Navigation
+
+Des liens vers les différentes sections :
+
+* Accueil
+* À propos
+* Produits
+* Contact
+
+### Contact
+
+Les informations permettant de contacter Computer Store :
+
+* 📧 Adresse e-mail
+* 📞 Numéro de téléphone
+
+Le bas du footer contient également les informations de copyright.
+
+---
+
+# ♿ Accessibilité
+
+Plusieurs bonnes pratiques d'accessibilité sont utilisées dans le projet.
+
+Notamment :
+
+* utilisation de balises HTML sémantiques ;
+* utilisation de `alt` pour les images ;
+* utilisation de `label` pour les champs du formulaire ;
+* utilisation de `aria-label` lorsque nécessaire ;
+* utilisation de `aria-hidden="true"` pour certains éléments décoratifs ;
+* champs obligatoires avec `required` ;
+* utilisation de `autocomplete` pour améliorer le remplissage du formulaire.
+
+Exemple :
+
+```html
+<a
+    href="#accueil"
+    class="logo"
+    aria-label="Retour à l'accueil"
+>
+```
+
+L'attribut `aria-label` permet notamment aux technologies d'assistance de mieux comprendre la fonction du lien.
+
+---
+
+# 📱 Responsive Design
+
+Le site est conçu pour fonctionner sur plusieurs tailles d'écran.
+
+## 🖥️ Ordinateur
+
+Sur les grands écrans :
+
+* les sections utilisent plusieurs colonnes ;
+* les produits sont organisés en grille ;
+* les éléments sont disposés horizontalement lorsque cela améliore la lisibilité.
+
+## 📱 Tablette
+
+Sur tablette :
+
+* certaines grilles passent à moins de colonnes ;
+* les espacements sont adaptés ;
+* la navigation reste accessible.
+
+## 📱 Téléphone
+
+Sur téléphone :
+
+* les sections passent progressivement sur une seule colonne ;
+* les boutons restent faciles à utiliser ;
+* les images s'adaptent à la largeur de l'écran ;
+* le contenu reste lisible.
+
+Cette adaptation est réalisée grâce aux **Media Queries CSS**.
+
+---
+
+# 📁 Structure du projet
 
 ```text
 Computer-Store/
@@ -63,347 +411,70 @@ Computer-Store/
 │   └── main.css
 │
 ├── img/
+│   ├── logo computeur store.png
 │   ├── pc.png
 │   ├── ordinateur.png
 │   ├── OIP.webp
 │   ├── Desktop-Computer-PNG-Free-Download.png
 │   ├── 61qN9d08hgL._AC_SL1500_.jpg
 │   └── 61rrbeZa4WL._AC_.jpg
-|   |__logo computeur store.png
 │
 └── README.md
 ```
 
 ---
 
-## 🎨 Identité visuelle
-
-Le site utilise principalement quatre couleurs.
-
-### 🟠 Orange
-
-L'orange représente la couleur principale de l'identité visuelle du site.
-
-```css
---orange-principal: #F5A900;
-```
-
-Il est principalement utilisé pour le **header** et certains éléments visuels.
-
-### 🟢 Vert
-
-Le vert représente les actions importantes du site.
-
-```css
---vert: #007900;
-```
-
-Il est notamment utilisé pour :
-
-* les boutons ;
-* les prix ;
-* certains titres ;
-* les actions principales.
-
-### ⚪ Blanc
-
-Le blanc permet de garder une interface propre et lisible.
-
-```css
---blanc: #FFFFFF;
-```
-
-Il est notamment utilisé pour :
-
-* le fond principal ;
-* les cartes produits ;
-* les champs du formulaire.
-
-### 🩶 Gris clair
-
-Le gris clair permet de différencier certaines sections.
-
-```css
---gris: #F3F3F3;
-```
-
-Il est notamment utilisé pour la section contact et certains arrière-plans.
-
----
-
-## 📱 Responsive Design
-
-Le site est conçu pour fonctionner sur différentes tailles d'écran.
-
-### 🖥️ Ordinateur
-
-Sur un écran large, les produits sont affichés sur **3 colonnes**.
-
-```text
-┌──────────┐ ┌──────────┐ ┌──────────┐
-│ Produit  │ │ Produit  │ │ Produit  │
-└──────────┘ └──────────┘ └──────────┘
-```
-
-### 📱 Tablette
-
-Sur une tablette, les produits passent à **2 colonnes**.
-
-```text
-┌──────────┐ ┌──────────┐
-│ Produit  │ │ Produit  │
-└──────────┘ └──────────┘
-
-┌──────────┐ ┌──────────┐
-│ Produit  │ │ Produit  │
-└──────────┘ └──────────┘
-```
-
-### 📱 Téléphone
-
-Sur un petit écran, les produits sont affichés sur **une seule colonne**.
-
-```text
-┌──────────┐
-│ Produit  │
-└──────────┘
-
-┌──────────┐
-│ Produit  │
-└──────────┘
-```
-
-Cette adaptation est réalisée grâce aux **Media Queries CSS**.
-
----
-
-## ♿ Accessibilité
-
-Le projet utilise plusieurs bonnes pratiques d'accessibilité.
-
-Par exemple :
-
-* utilisation de balises HTML sémantiques ;
-* utilisation de `alt` pour les images ;
-* utilisation de `label` pour les champs du formulaire ;
-* utilisation de `aria-label` lorsque cela est pertinent ;
-* navigation possible au clavier ;
-* utilisation de `:focus-visible`.
-
-Exemple :
-
-```html
-<label for="mail">Email</label>
-
-<input
-    type="email"
-    id="mail"
-    name="mail"
-    required
->
-```
-
-Le `for="mail"` du `<label>` correspond au `id="mail"` du champ.
-
----
-
-## 🧱 Structure HTML
-
-Le site est organisé avec plusieurs balises sémantiques :
-
-```html
-<header>
-    <!-- Logo et navigation -->
-</header>
-
-<main>
-
-    <section id="accueil">
-        <!-- Accueil -->
-    </section>
-
-    <section id="apropos">
-        <!-- À propos -->
-    </section>
-
-    <section id="produit">
-        <!-- Produits -->
-    </section>
-
-    <section id="contact">
-        <!-- Contact -->
-    </section>
-
-</main>
-
-<footer>
-    <!-- Pied de page -->
-</footer>
-```
-
-Cette organisation permet de rendre le code plus clair et plus facile à maintenir.
-
----
-
-## 🎨 Organisation du CSS
-
-Le fichier CSS est organisé en plusieurs parties :
-
-```text
-1. Reset
-2. Variables CSS
-3. Styles généraux
-4. Header
-5. Navigation
-6. Contenu principal
-7. Accueil
-8. À propos
-9. Produits
-10. Cartes produits
-11. Boutons
-12. Formulaire
-13. Footer
-14. Responsive tablette
-15. Responsive téléphone
-```
-
-Des commentaires sont présents dans le CSS afin de faciliter la compréhension du code.
-
----
-
-## 🧩 Fonctionnalités actuelles
+# 🧩 Fonctionnalités actuelles
 
 Le site propose actuellement :
 
-* ✅ Navigation entre les sections
+* ✅ Navigation entre les différentes sections
 * ✅ Défilement fluide
+* ✅ Section Hero moderne
+* ✅ Présentation de Computer Store
+* ✅ Section avantages
 * ✅ Présentation des produits
 * ✅ Cartes produits
-* ✅ Boutons d'achat
+* ✅ Badges sur certains produits
+* ✅ Boutons d'action
 * ✅ Formulaire de contact
 * ✅ Bouton d'envoi
-* ✅ Bouton de réinitialisation du formulaire
+* ✅ Bouton de réinitialisation
 * ✅ Liens e-mail et téléphone
 * ✅ Design responsive
 * ✅ Effets au survol
-* ✅ Navigation adaptée au clavier
-* ✅ Hébergement avec GitHub Pages
+* ✅ Utilisation de bonnes pratiques d'accessibilité
+* ✅ Structure HTML sémantique
+* ✅ Mise en ligne possible avec GitHub Pages
 
 ---
 
-## ⚠️ Fonctionnalités à développer
+# ⚠️ Fonctionnalités à développer
 
-Le projet est actuellement principalement **front-end**.
+Le projet est actuellement principalement un projet **Front-End**.
 
-Les boutons **Acheter** sont pour le moment visuels et ne permettent pas encore de réaliser une véritable commande.
+Certaines fonctionnalités pourraient être ajoutées dans le futur.
 
-Les prochaines évolutions pourraient être :
+Par exemple :
 
-* 🛒 panier d'achat ;
-* 💳 système de paiement ;
-* 🔐 authentification des utilisateurs ;
-* 📦 gestion des commandes ;
-* 🗄️ base de données ;
-* 📩 traitement réel du formulaire ;
-* 🔎 recherche de produits ;
-* 🏷️ système de catégories ;
-* 📊 espace administrateur ;
-* 🌙 mode sombre ;
-* ⚡ ajout de JavaScript.
-
----
-
-## 🚀 Mise en ligne
-
-Le projet est hébergé avec **GitHub Pages**.
-
-Pour publier un site HTML/CSS avec GitHub Pages :
-
-1. Créer un dépôt GitHub.
-2. Ajouter `index.html`.
-3. Ajouter les dossiers `css` et `img`.
-4. Envoyer les fichiers sur GitHub.
-5. Ouvrir les paramètres du dépôt.
-6. Accéder à **Pages**.
-7. Sélectionner la branche utilisée pour la publication.
-8. Enregistrer.
-9. Attendre la génération du site.
-
-Le fichier `index.html` constitue la page d'entrée du site.
+* 🛒 Panier d'achat
+* 💳 Système de paiement
+* 🔐 Authentification des utilisateurs
+* 📦 Gestion des commandes
+* 🗄️ Base de données
+* 📩 Traitement réel du formulaire
+* 🔎 Recherche de produits
+* 🏷️ Système de catégories
+* ❤️ Liste de favoris
+* 🌙 Mode sombre
+* ⚡ Ajout de JavaScript
+* 🔧 Ajout d'un backend
 
 ---
 
-## 🔧 Installation en local
+# 🚀 Évolution possible du projet
 
-Pour utiliser le projet sur un ordinateur :
-
-### 1. Cloner le projet
-
-```bash
-git clone URL_DU_REPOSITORY
-```
-
-### 2. Entrer dans le dossier
-
-```bash
-cd Computer-Store
-```
-
-### 3. Ouvrir le projet
-
-Ouvrir le fichier :
-
-```text
-index.html
-```
-
-avec un navigateur comme :
-
-* Google Chrome
-* Microsoft Edge
-* Mozilla Firefox
-
----
-
-## 📚 Ce que ce projet permet d'apprendre
-
-Ce projet constitue un bon exercice pour apprendre les bases du développement web.
-
-Il permet notamment de comprendre :
-
-### HTML
-
-* structure d'une page web ;
-* balises sémantiques ;
-* liens ;
-* images ;
-* formulaires ;
-* attributs `id` et `class` ;
-* attributs `alt` et `aria-label`.
-
-### CSS
-
-* sélecteurs ;
-* variables CSS ;
-* couleurs ;
-* marges ;
-* padding ;
-* Flexbox ;
-* Grid ;
-* responsive design ;
-* Media Queries ;
-* transitions ;
-* `position: sticky` ;
-* `z-index` ;
-* `object-fit`.
-
----
-
-## 📈 Évolution du projet
-
-Le projet peut évoluer progressivement d'un simple site statique vers une véritable boutique en ligne.
-
-### Version actuelle
+Le projet peut progressivement évoluer vers une véritable plateforme de vente en ligne.
 
 ```text
 HTML + CSS
@@ -412,15 +483,9 @@ Site vitrine
       ↓
 Présentation des produits
       ↓
-Formulaire de contact
-```
-
-### Évolution possible
-
-```text
-HTML + CSS
-      ↓
 JavaScript
+      ↓
+Interactivité
       ↓
 Panier
       ↓
@@ -437,24 +502,125 @@ Paiement
 
 ---
 
-## 👨‍💻 Auteur
+# 🔧 Installation en local
 
-**Koné Mohamed**
+## 1. Cloner le projet
 
-Projet réalisé dans le cadre de l'apprentissage du développement web.
+```bash
+git clone URL_DU_REPOSITORY
+```
+
+## 2. Entrer dans le dossier
+
+```bash
+cd Computer-Store
+```
+
+## 3. Ouvrir le projet
+
+Ouvrez le fichier :
+
+```text
+index.html
+```
+
+Vous pouvez l'ouvrir avec un navigateur comme :
+
+* Google Chrome
+* Microsoft Edge
+* Mozilla Firefox
+
+Vous pouvez également utiliser **Visual Studio Code** avec une extension permettant de lancer le projet localement.
 
 ---
 
-## 📄 Licence
+# 🌐 Mise en ligne avec GitHub Pages
 
-Ce projet est un projet d'apprentissage.
+Le projet peut être publié gratuitement avec GitHub Pages.
+
+Les étapes principales sont :
+
+1. Créer un dépôt GitHub.
+2. Ajouter le fichier `index.html`.
+3. Ajouter les dossiers `css` et `img`.
+4. Ajouter le fichier `README.md`.
+5. Envoyer les fichiers sur GitHub.
+6. Ouvrir les paramètres du dépôt.
+7. Aller dans la section **Pages**.
+8. Sélectionner la branche principale.
+9. Sélectionner le dossier contenant le fichier `index.html`.
+10. Enregistrer.
+
+GitHub Pages génère ensuite une version accessible en ligne du site.
+
+---
+
+# 📚 Compétences mises en pratique
+
+## HTML5
+
+Le projet permet de travailler avec :
+
+* la structure d'une page web ;
+* les balises sémantiques ;
+* les sections ;
+* les liens ;
+* les images ;
+* les formulaires ;
+* les attributs `id` et `class` ;
+* les attributs `alt` ;
+* les attributs `aria-label`.
+
+## CSS3
+
+Le projet permet également de pratiquer :
+
+* les sélecteurs CSS ;
+* les variables CSS ;
+* les couleurs ;
+* les marges ;
+* le `padding` ;
+* Flexbox ;
+* CSS Grid ;
+* le Responsive Design ;
+* les Media Queries ;
+* les transitions ;
+* les effets au survol ;
+* les bordures arrondies ;
+* les ombres ;
+* l'organisation d'une interface moderne.
+
+---
+
+# 👨‍💻 Auteur
+
+**Koné Mohamed**
+
+Développeur Web Front-End en formation.
+
+Ce projet a été réalisé dans le cadre de mon apprentissage du développement web afin de mettre en pratique mes connaissances en :
+
+* HTML5
+* CSS3
+* Responsive Design
+* UI/UX
+* Accessibilité web
+* Organisation d'un projet web
+
+---
+
+# 📄 Licence
+
+Ce projet est réalisé dans un objectif d'apprentissage et de démonstration.
 
 Vous pouvez consulter le code et vous en inspirer pour vos propres projets.
 
 ---
 
-## ⭐ Remerciements
+# ⭐ Conclusion
 
-Merci à toutes les ressources et outils qui permettent d'apprendre et de progresser dans le développement web.
+**Computer Store** est un projet qui évolue progressivement.
 
-**Computer Store — Apprendre, créer et progresser.** 🚀
+Il représente une étape dans mon apprentissage du développement web et pourra être amélioré avec de nouvelles technologies et fonctionnalités.
+
+> **Computer Store — La technologie adaptée à vos besoins.** 💻🚀
