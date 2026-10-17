@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block titre %}Page introuvable | Computer Store{% endblock %}
+
+{% block contenu %}
+
+    <section class="confirmation page-erreur">
+        <p class="code-erreur entree" style="--d: 0" aria-hidden="true">404</p>
+        <h1 class="entree" style="--d: 1">Cette page est introuvable.</h1>
+        <p class="entree" style="--d: 2">
+            Le lien est peut-être ancien, ou le produit n'est plus en vente.
+        </p>
+        <a href="{% url 'boutique:accueil' %}#produit" class="btn btn-principal entree" style="--d: 3">
+            Voir nos produits
+            <span class="fleche" aria-hidden="true">→</span>
+        </a>
+    </section>
+
+{% endblock %}

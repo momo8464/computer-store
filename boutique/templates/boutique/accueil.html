@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body_class %}page-accueil{% endblock %}
+
+{% block contenu %}
+
+    <!-- =========================
+         ACCUEIL / HERO
+    ========================== -->
+
+    <section id="accueil" class="hero">
+
+        <!-- Formes décoratives animées -->
+        <div class="hero-formes" aria-hidden="true">
+            <span class="forme forme-orange"></span>
+            <span class="forme forme-verte"></span>
+            <span class="forme forme-grille"></span>
+        </div>
+
+        <div class="hero-contenu">
+
+            <div class="hero-texte">
+
+                <p class="hero-badge entree" style="--d: 0">
+                    <span class="point-live" aria-hidden="true"></span>
+                    Votre partenaire informatique
+                </p>
+
+                <h1 class="titre-anime" aria-label="La technologie adaptée à vos besoins.">
+                    <span aria-hidden="true" style="--i: 0">La</span>
+                    <span aria-hidden="true" style="--i: 1">technologie</span>
+                    <span aria-hidden="true" class="mot-accent" style="--i: 2">adaptée</span>
+                    <span aria-hidden="true" style="--i: 3">à</span>
+                    <span aria-hidden="true" style="--i: 4">vos</span>
+                    <span aria-hidden="true" style="--i: 5">besoins.</span>
+                </h1>
+
+                <p class="hero-description entree" style="--d: 6">
+                    Découvrez une sélection d'ordinateurs performants
+                    pour les études, le travail, les projets professionnels
+                    et le divertissement.
+                </p>
+
+                <div class="hero-actions entree" style="--d: 7">
+                    <a href="#produit" class="btn btn-principal">
+                        Découvrir nos produits
+                        <span class="fleche" aria-hidden="true">→</span>
+                    </a>
+                    <a href="#apropos" class="btn btn-secondaire">
+                        En savoir plus
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="hero-image">
+
+                <span class="anneau" aria-hidden="true"></span>
+
+                <img
+                    src="{% static 'img/pc.webp' %}"
+                    alt="Ordinateur moderne présenté par Computer Store"
+                    class="flotte"
+                >
+
+                <span class="puce-flottante puce-1" aria-hidden="true">⚡ Performant</span>
+                <span class="puce-flottante puce-2" aria-hidden="true">🛡 Garanti</span>
+                <span class="puce-flottante puce-3" aria-hidden="true">🚚 Livré</span>
+
+            </div>
+
+        </div>
+
+        <a href="#bandeau" class="indicateur-scroll" aria-label="Défiler vers le contenu">
+            <span></span>
+        </a>
+
+    </section>
+
+
+    <!-- =========================
+         BANDEAU DÉFILANT
+    ========================== -->
+
+    <div id="bandeau" class="bandeau" aria-hidden="true">
+        <div class="bandeau-piste">
+            {% for _ in "12" %}
+                <span>Ordinateurs de bureau</span><span class="etoile">✦</span>
+                <span>Souris gaming</span><span class="etoile">✦</span>
+                <span>Accessoires</span><span class="etoile">✦</span>
+                <span>Conseils personnalisés</span><span class="etoile">✦</span>
+                <span>Livraison à Abidjan</span><span class="etoile">✦</span>
+                <span>Paiement à la livraison</span><span class="etoile">✦</span>
+            {% endfor %}
+        </div>
+    </div>
+
+
+    <!-- =========================
+         À PROPOS
+    ========================== -->
+
+    <section id="apropos" class="apropos section">
+
+        <div class="apropos-image revele-gauche">
+            <img
+                src="{% static 'img/ordinateur.webp' %}"
+                alt="Ordinateur proposé par Computer Store"
+                loading="lazy"
+            >
+        </div>
+
+        <div class="apropos-contenu revele-droite">
+
+            <p class="section-eyebrow">À PROPOS DE NOUS</p>
+
+            <h2>La technologie à portée de main.</h2>
+
+            <p>
+                Computer Store propose différents équipements
+                informatiques adaptés aux étudiants, aux professionnels
+                et aux passionnés de technologie.
+            </p>
+
+            <p>
+                Notre objectif est de vous aider à trouver du matériel
+                fiable et performant, adapté à vos besoins et à votre budget.
+            </p>
+
+            <!-- Chiffres calculés par Django, animés en CSS -->
+            <dl class="stats">
+                <div>
+                    <dt>Produits</dt>
+                    <dd class="compteur" style="--cible: {{ stats.produits }}"><span class="compteur-valeur">{{ stats.produits }}</span></dd>
+                </div>
+                <div>
+                    <dt>Catégories</dt>
+                    <dd class="compteur" style="--cible: {{ stats.categories }}"><span class="compteur-valeur">{{ stats.categories }}</span></dd>
+                </div>
+                <div>
+                    <dt>Commandes</dt>
+                    <dd class="compteur" style="--cible: {{ stats.commandes }}"><span class="compteur-valeur">{{ stats.commandes }}</span></dd>
+                </div>
+            </dl>
+
+            <a href="#produit" class="lien-section">
+                Voir nos produits
+                <span class="fleche" aria-hidden="true">→</span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         POURQUOI NOUS CHOISIR
+    ========================== -->
+
+    <section class="avantages section">
+
+        <div class="section-introduction revele">
+            <p class="section-eyebrow">NOS AVANTAGES</p>
+            <h2>Pourquoi choisir Computer Store ?</h2>
+            <p>
+                Une sélection pensée pour vous accompagner
+                dans vos études, votre travail et vos projets.
+            </p>
+        </div>
+
+        <div class="avantages-container">
+
+            <article class="avantage revele" style="--i: 0">
+                <div class="avantage-icon" aria-hidden="true">⚡</div>
+                <h3>Performance</h3>
+                <p>
+                    Des ordinateurs adaptés aux besoins du quotidien
+                    comme aux tâches les plus exigeantes.
+                </p>
+            </article>
+
+            <article class="avantage revele" style="--i: 1">
+                <div class="avantage-icon" aria-hidden="true">✓</div>
+                <h3>Qualité</h3>
+                <p>
+                    Une sélection de matériel pensée pour offrir
+                    une expérience fiable et agréable.
+                </p>
+            </article>
+
+            <article class="avantage revele" style="--i: 2">
+                <div class="avantage-icon" aria-hidden="true">💬</div>
+                <h3>Accompagnement</h3>
+                <p>
+                    Nous vous aidons à choisir le matériel
+                    correspondant le mieux à vos besoins.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         PRODUITS
+    ========================== -->
+
+    <section id="produit" class="produits section">
+
+        <div class="section-introduction revele">
+            <p class="section-eyebrow">NOTRE SÉLECTION</p>
+            <h2>Découvrez nos produits.</h2>
+            <p>
+                Une sélection d'ordinateurs pour les études,
+                le travail et le divertissement.
+            </p>
+        </div>
+
+        <!-- Filtres et recherche (traités par Django) -->
+        <div class="filtres revele">
+
+            <nav class="filtres-categories" aria-label="Filtrer par catégorie">
+                <a
+                    href="?{% if recherche %}q={{ recherche|urlencode }}{% endif %}#produit"
+                    class="filtre {% if not categorie_active %}actif{% endif %}"
+                    {% if not categorie_active %}aria-current="true"{% endif %}
+                >Tous</a>
+                {% for categorie in categories %}
+                    <a
+                        href="?categorie={{ categorie.slug }}{% if recherche %}&q={{ recherche|urlencode }}{% endif %}#produit"
+                        class="filtre {% if categorie_active == categorie.slug %}actif{% endif %}"
+                        {% if categorie_active == categorie.slug %}aria-current="true"{% endif %}
+                    >{{ categorie.nom }}</a>
+                {% endfor %}
+            </nav>
+
+            <form class="recherche" method="get" action="#produit" role="search">
+                {% if categorie_active %}
+                    <input type="hidden" name="categorie" value="{{ categorie_active }}">
+                {% endif %}
+                <label for="q" class="visuellement-cache">Rechercher un produit</label>
+                <input
+                    type="search"
+                    id="q"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Rechercher un produit..."
+                >
+                <button type="submit" aria-label="Lancer la recherche">🔍</button>
+            </form>
+
+        </div>
+
+        {% if produits %}
+            <div class="produits-container">
+                {% for produit in produits %}
+                    {% include "boutique/_carte_produit.html" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="vide">
+                <p class="vide-icone" aria-hidden="true">🔎</p>
+                <p>Aucun produit ne correspond à votre recherche.</p>
+                <a href="{% url 'boutique:accueil' %}#produit" class="btn btn-secondaire">
+                    Voir tous les produits
+                </a>
+            </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- =========================
+         CONTACT
+    ========================== -->
+
+    <section id="contact" class="contact-section section revele">
+
+        <div class="contact-informations">
+
+            <p class="section-eyebrow">CONTACT</p>
+
+            <h2>Une question ? Parlons-en.</h2>
+
+            <p>
+                Vous souhaitez obtenir plus d'informations sur
+                un produit ou nous contacter ? Envoyez-nous un message.
+            </p>
+
+            <div class="contact-details">
+
+                <a href="mailto:konemhd2003@gmail.com">
+                    <span aria-hidden="true">✉</span>
+                    <div>
+                        <strong>E-mail</strong>
+                        <small>konemhd2003@gmail.com</small>
+                    </div>
+                </a>
+
+                <a href="tel:+2250584643499">
+                    <span aria-hidden="true">☎</span>
+                    <div>
+                        <strong>Téléphone</strong>
+                        <small>+225 05 84 64 34 99</small>
+                    </div>
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="formulaire-container">
+
+            <form action="{% url 'boutique:accueil' %}#contact" method="post">
+
+                {% csrf_token %}
+
+                <fieldset>
+
+                    <legend>Envoyez-nous un message</legend>
+
+                    <div class="form-row">
+                        {% include "boutique/_champ.html" with champ=form.nom %}
+                        {% include "boutique/_champ.html" with champ=form.prenom %}
+                    </div>
+
+                    {% include "boutique/_champ.html" with champ=form.email %}
+                    {% include "boutique/_champ.html" with champ=form.telephone %}
+                    {% include "boutique/_champ.html" with champ=form.message %}
+
+                    <div class="button-contact">
+                        <button type="submit">
+                            Envoyer le message
+                            <span class="fleche" aria-hidden="true">→</span>
+                        </button>
+                        <button type="reset" class="button-reset">Effacer</button>
+                    </div>
+
+                </fieldset>
+
+            </form>
+
+        </div>
+
+    </section>
+
+{% endblock %}

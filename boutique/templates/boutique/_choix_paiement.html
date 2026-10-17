@@ -1,0 +1,20 @@
+<fieldset class="choix-paiement {% if champ.errors %}erreur{% endif %}">
+    <legend>{{ champ.label }}</legend>
+
+    <div class="options-paiement">
+        {% for choix in champ %}
+            <label class="option-paiement option-{{ choix.data.value }}" for="{{ choix.id_for_label }}">
+                {{ choix.tag }}
+                <span class="option-marque" aria-hidden="true">
+                    {% if choix.data.value == "orange" %}OM{% elif choix.data.value == "mtn" %}MoMo{% elif choix.data.value == "wave" %}W{% else %}💵{% endif %}
+                </span>
+                <span class="option-nom">{{ choix.choice_label }}</span>
+                <span class="option-coche" aria-hidden="true">✓</span>
+            </label>
+        {% endfor %}
+    </div>
+
+    {% for erreur in champ.errors %}
+        <small class="message-erreur">{{ erreur }}</small>
+    {% endfor %}
+</fieldset>

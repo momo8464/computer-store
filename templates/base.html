@@ -1,0 +1,169 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="description"
+        content="{% block description %}Computer Store vous propose des ordinateurs et du matériel informatique pour les études, le travail et le divertissement.{% endblock %}"
+    >
+
+    <title>{% block titre %}Computer Store | Votre partenaire informatique{% endblock %}</title>
+
+    {# Adresse « officielle » de la page, et aperçu affiché quand on partage un lien (WhatsApp, Facebook…) #}
+    {% with origine=request.scheme|add:"://"|add:request.get_host %}
+    <link rel="canonical" href="{{ origine }}{{ request.path }}">
+    <meta property="og:site_name" content="Computer Store">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:url" content="{{ origine }}{{ request.path }}">
+    <meta property="og:title" content="{% block og_titre %}Computer Store | Votre partenaire informatique{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Ordinateurs et matériel informatique à Abidjan. Paiement Orange Money, MTN, Wave ou à la livraison.{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{{ origine }}{% static 'img/pc.webp' %}{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% endwith %}
+    <meta name="theme-color" content="#f5a623">
+
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/motion.css' %}">
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+<!-- Barre de progression du défilement (animée en CSS) -->
+<div class="progression-scroll" aria-hidden="true"></div>
+
+<a href="#contenu" class="lien-evitement">Aller au contenu</a>
+
+<!-- Cible du menu mobile : fixée en haut de l'écran pour que l'ouvrir ne fasse pas défiler la page -->
+<span id="menu" class="ancre-menu" aria-hidden="true"></span>
+
+<!-- =========================
+     HEADER
+========================== -->
+
+<header class="header">
+
+    <a
+        href="{% url 'boutique:accueil' %}"
+        class="logo"
+        aria-label="Computer Store — retour à l'accueil"
+    >
+        {% include "_logo_icone.html" %}
+        <span class="logo-texte" aria-hidden="true">
+            Computer<span>Store</span>
+        </span>
+    </a>
+
+    <!--
+        Sur mobile, ce menu s'ouvre quand l'ancre #menu devient la « cible » de l'URL
+        (sélecteur CSS :target). Cliquer sur un lien change la cible : le menu se referme seul.
+    -->
+    <nav id="menu-principal" class="menu-principal" aria-label="Navigation principale">
+        <ul>
+            <li style="--i: 0"><a href="{% url 'boutique:accueil' %}#accueil">Accueil</a></li>
+            <li style="--i: 1"><a href="{% url 'boutique:accueil' %}#apropos">À propos</a></li>
+            <li style="--i: 2"><a href="{% url 'boutique:accueil' %}#produit">Produits</a></li>
+            <li style="--i: 3"><a href="{% url 'boutique:accueil' %}#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="header-actions">
+
+        <a
+            href="{% url 'boutique:panier' %}"
+            class="lien-panier"
+            aria-label="Panier ({{ nb_articles_panier }} article{{ nb_articles_panier|pluralize }})"
+        >
+            <span aria-hidden="true">🛒</span>
+            <span class="lien-panier-texte">Panier</span>
+            {% if nb_articles_panier %}
+                <span class="compteur-panier" aria-hidden="true">{{ nb_articles_panier }}</span>
+            {% endif %}
+        </a>
+
+        <!-- Boutons du menu mobile (masqués sur ordinateur) -->
+        <a href="#menu" class="menu-bouton menu-ouvrir" aria-label="Ouvrir le menu" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </a>
+        <a href="#menu-ferme" class="menu-bouton menu-fermer" aria-label="Fermer le menu" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =========================
+     NOTIFICATIONS (messages Django)
+========================== -->
+
+{% if messages %}
+    <div class="notifications" role="status" aria-live="polite">
+        {% for message in messages %}
+            <p class="notification notification-{{ message.tags }}">
+                <span class="notification-icone" aria-hidden="true">
+                    {% if message.tags == "success" %}✓{% elif message.tags == "error" %}!{% else %}i{% endif %}
+                </span>
+                {{ message }}
+            </p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+
+<main id="contenu">
+    {% block contenu %}{% endblock %}
+</main>
+
+
+<!-- =========================
+     FOOTER
+========================== -->
+
+<footer>
+
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <a href="{% url 'boutique:accueil' %}" class="footer-logo" aria-label="Computer Store — accueil">
+                {% include "_logo_icone.html" %}
+                <span class="logo-texte" aria-hidden="true">
+                    Computer<span>Store</span>
+                </span>
+            </a>
+            <p>
+                Votre partenaire pour trouver du matériel informatique
+                adapté à vos besoins.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Navigation</h3>
+            <a href="{% url 'boutique:accueil' %}#accueil">Accueil</a>
+            <a href="{% url 'boutique:accueil' %}#apropos">À propos</a>
+            <a href="{% url 'boutique:accueil' %}#produit">Produits</a>
+            <a href="{% url 'boutique:panier' %}">Panier</a>
+        </div>
+
+        <div class="footer-contact">
+            <h3>Contact</h3>
+            <a href="mailto:konemhd2003@gmail.com">konemhd2003@gmail.com</a>
+            <a href="tel:+2250584643499">+225 05 84 64 34 99</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; {% now "Y" %} Computer Store. Tous droits réservés.</p>
+        <p>Apprendre, créer et progresser.</p>
+    </div>
+
+</footer>
+
+</body>
+
+</html>

@@ -1,0 +1,49 @@
+{% load boutique_extras %}
+<article class="produit revele" style="--i: {{ forloop.counter0|modulo:3 }}">
+
+    <a href="{{ produit.get_absolute_url }}" class="produit-image" tabindex="-1" aria-hidden="true">
+        {% if produit.badge %}
+            <span class="badge-produit {% if produit.badge == 'promo' %}promotion{% endif %}">
+                {{ produit.get_badge_display }}
+            </span>
+        {% endif %}
+        <img
+            src="{{ produit.image.url }}"
+            alt=""
+            loading="lazy"
+            style="view-transition-name: produit-{{ produit.id }}"
+        >
+    </a>
+
+    <div class="produit-contenu">
+
+        <p class="categorie">{{ produit.categorie.nom }}</p>
+
+        <h3>
+            <a href="{{ produit.get_absolute_url }}">{{ produit.nom }}</a>
+        </h3>
+
+        <p class="produit-description">{{ produit.description|truncatewords:18 }}</p>
+
+        <div class="produit-footer">
+
+            <p class="prix">{{ produit.prix|fcfa }}</p>
+
+            {% if produit.en_stock %}
+                <form action="{% url 'boutique:panier_ajouter' produit.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="suivant" value="{{ request.get_full_path }}#produit">
+                    <button type="submit" class="btn-acheter">
+                        Ajouter
+                        <span aria-hidden="true">+</span>
+                    </button>
+                </form>
+            {% else %}
+                <span class="rupture">Rupture</span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</article>

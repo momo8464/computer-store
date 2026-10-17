@@ -1,0 +1,11 @@
+{% extends "boutique/emails/_base.html" %}
+
+{% block contenu %}
+<p style="margin:0 0 4px;color:#f5a623;font-size:12px;font-weight:bold;letter-spacing:2px;">NOUVELLE COMMANDE</p>
+<h1 style="margin:0 0 12px;font-size:22px;">Commande n°{{ commande.pk }} de {{ commande.nom_complet }}</h1>
+{% include "boutique/emails/_recapitulatif.html" %}
+{% if commande.email %}<p style="margin:6px 0 0;"><strong>E-mail :</strong> {{ commande.email }}</p>{% endif %}
+<p style="margin:24px 0 0;">
+    <a href="{{ lien_admin }}" style="display:inline-block;padding:12px 20px;background:#f5a623;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:bold;">Ouvrir la commande dans l'administration</a>
+</p>
+{% endblock %}

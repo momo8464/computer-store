@@ -1,0 +1,6 @@
+{% autoescape off %}Bonjour {{ commande.nom_complet }},
+
+{% if commande.statut == "confirmee" %}Bonne nouvelle : votre commande n°{{ commande.pk }} est confirmée. Elle est en préparation et nous vous appelons pour fixer la livraison.{% elif commande.statut == "livree" %}Votre commande n°{{ commande.pk }} a été livrée. Merci pour votre confiance et bonne utilisation !{% elif commande.statut == "annulee" %}Votre commande n°{{ commande.pk }} a été annulée. Si c'est une erreur ou si vous avez déjà payé, contactez-nous au +225 05 84 64 34 99.{% endif %}
+
+Computer Store — +225 05 84 64 34 99
+{% endautoescape %}

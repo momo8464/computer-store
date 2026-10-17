@@ -1,0 +1,7 @@
+<div class="contact {% if champ.errors %}erreur{% endif %}">
+    <label for="{{ champ.id_for_label }}">{{ champ.label|capfirst }}</label>
+    {{ champ }}
+    {% for erreur in champ.errors %}
+        <small class="message-erreur">{{ erreur }}</small>
+    {% endfor %}
+</div>

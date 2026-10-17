@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load boutique_extras %}
+
+{% block titre %}Paiement non finalisé | Computer Store{% endblock %}
+
+{% block contenu %}
+
+    <section class="confirmation paiement-echec">
+
+        {% if commande.statut_paiement == "attente" %}
+            <div class="icone-etat icone-attente" aria-hidden="true">⏳</div>
+            <h1 class="entree" style="--d: 1">Paiement en attente</h1>
+            <p class="entree" style="--d: 2">
+                Nous n'avons pas encore reçu la confirmation de votre paiement
+                pour la commande <strong>n°{{ commande.pk }}</strong>.
+                Si vous avez validé sur votre téléphone, vérifiez à nouveau dans un instant.
+            </p>
+            <a href="{% url 'boutique:paiement_retour' %}" class="btn btn-principal entree" style="--d: 3">
+                J'ai payé, vérifier
+                <span class="fleche" aria-hidden="true">→</span>
+            </a>
+        {% else %}
+            <div class="icone-etat icone-echec" aria-hidden="true">✕</div>
+            <h1 class="entree" style="--d: 1">Paiement non abouti</h1>
+            <p class="entree" style="--d: 2">
+                Le paiement de votre commande <strong>n°{{ commande.pk }}</strong>
+                ({{ commande.total|fcfa }}) a été annulé ou refusé.
+                Rien n'a été débité. Vous pouvez réessayer ou payer à la livraison.
+            </p>
+        {% endif %}
+
+        <form action="{% url 'boutique:commande_payer' %}" method="post" class="formulaire-commande relancer-paiement entree" style="--d: 4">
+            {% csrf_token %}
+
+            {% include "boutique/_choix_paiement.html" with champ=form.mode_paiement %}
+
+            {% if simulation %}
+                <p class="bandeau-test"><strong>Mode test</strong> — aucun argent n'est débité.</p>
+            {% endif %}
+
+            <button type="submit" class="btn btn-principal btn-large">
+                <span class="texte-mobile-money">Réessayer le paiement</span>
+                <span class="texte-livraison">Payer à la livraison</span>
+                <span class="fleche" aria-hidden="true">→</span>
+            </button>
+        </form>
+
+    </section>
+
+{% endblock %}

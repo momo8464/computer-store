@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="Computer Store">
+    <rect x="4" y="8" width="56" height="38" rx="9" fill="#f5a623"/>
+    <path d="M27 46h10l3 9H24z" fill="#171717"/>
+    <rect x="20" y="54" width="24" height="4" rx="2" fill="#171717"/>
+    <path d="M38.5 19.5a10 10 0 1 0 0 15" stroke="#ffffff" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <circle cx="44.5" cy="27" r="3.6" fill="#16803c"/>
+    <text x="74" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#171717" letter-spacing="-0.5">Computer</text>
+    <text x="74" y="56" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#e28f00" letter-spacing="-0.5">Store</text>
+</svg>

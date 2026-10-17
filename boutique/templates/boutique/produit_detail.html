@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load boutique_extras %}
+
+{% block titre %}{{ produit.nom }} | Computer Store{% endblock %}
+{% block description %}{{ produit.description|truncatechars:150 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_titre %}{{ produit.nom }} — {{ produit.prix|fcfa }}{% endblock %}
+{% block og_description %}{{ produit.description|truncatechars:150 }}{% endblock %}
+{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{{ produit.image.url }}{% endblock %}
+
+{% block contenu %}
+
+    <nav class="fil-ariane entree" style="--d: 0" aria-label="Fil d'Ariane">
+        <a href="{% url 'boutique:accueil' %}">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'boutique:accueil' %}?categorie={{ produit.categorie.slug }}#produit">{{ produit.categorie.nom }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ produit.nom }}</span>
+    </nav>
+
+    <section class="fiche-produit">
+
+        <div class="fiche-image">
+            <span class="anneau" aria-hidden="true"></span>
+            {% if produit.badge %}
+                <span class="badge-produit {% if produit.badge == 'promo' %}promotion{% endif %}">
+                    {{ produit.get_badge_display }}
+                </span>
+            {% endif %}
+            <img
+                src="{{ produit.image.url }}"
+                alt="{{ produit.nom }}"
+                class="flotte"
+                style="view-transition-name: produit-{{ produit.id }}"
+            >
+        </div>
+
+        <div class="fiche-infos">
+
+            <p class="section-eyebrow entree" style="--d: 1">{{ produit.categorie.nom|upper }}</p>
+
+            <h1 class="entree" style="--d: 2">{{ produit.nom }}</h1>
+
+            <p class="fiche-prix entree" style="--d: 3">{{ produit.prix|fcfa }}</p>
+
+            <p class="fiche-description entree" style="--d: 4">{{ produit.description|linebreaksbr }}</p>
+
+            <ul class="fiche-atouts entree" style="--d: 5">
+                <li><span aria-hidden="true">🚚</span> Livraison rapide à Abidjan</li>
+                <li><span aria-hidden="true">💵</span> Paiement à la livraison</li>
+                <li>
+                    <span aria-hidden="true">📦</span>
+                    {% if produit.en_stock %}
+                        En stock ({{ produit.stock }} disponible{{ produit.stock|pluralize }})
+                    {% else %}
+                        Rupture de stock
+                    {% endif %}
+                </li>
+            </ul>
+
+            <div class="entree" style="--d: 6">
+                {% if produit.en_stock %}
+                    <form action="{% url 'boutique:panier_ajouter' produit.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-principal btn-large">
+                            Ajouter au panier
+                            <span class="fleche" aria-hidden="true">→</span>
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="rupture">Ce produit n'est plus disponible pour le moment.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </section>
+
+    {% if similaires %}
+        <section class="produits section">
+            <div class="section-introduction revele">
+                <p class="section-eyebrow">DANS LA MÊME CATÉGORIE</p>
+                <h2>Vous aimerez aussi.</h2>
+            </div>
+            <div class="produits-container">
+                {% for produit in similaires %}
+                    {% include "boutique/_carte_produit.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+{% endblock %}

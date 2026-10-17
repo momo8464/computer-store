@@ -1,0 +1,174 @@
+from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
+
+from .images import optimiser_champ_image
+
+
+class Categorie(models.Model):
+    nom = models.CharField(max_length=80, unique=True)
+    slug = models.SlugField(max_length=90, unique=True, blank=True)
+    ordre = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "nom"]
+        verbose_name = "catégorie"
+
+    def __str__(self):
+        return self.nom
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.nom)
+        super().save(*args, **kwargs)
+
+
+class Produit(models.Model):
+    BADGE_AUCUN = ""
+    BADGE_NOUVEAU = "nouveau"
+    BADGE_PROMO = "promo"
+    BADGES = [
+        (BADGE_AUCUN, "Aucun"),
+        (BADGE_NOUVEAU, "Nouveau"),
+        (BADGE_PROMO, "Promo"),
+    ]
+
+    nom = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=140, unique=True, blank=True)
+    categorie = models.ForeignKey(
+        Categorie, on_delete=models.PROTECT, related_name="produits"
+    )
+    description = models.TextField()
+    prix = models.PositiveIntegerField(help_text="Prix en FCFA")
+    image = models.ImageField(upload_to="produits/")
+    badge = models.CharField(max_length=10, choices=BADGES, blank=True)
+    stock = models.PositiveIntegerField(default=10)
+    actif = models.BooleanField(default=True)
+    ordre = models.PositiveIntegerField(default=0)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["ordre", "-cree_le"]
+
+    def __str__(self):
+        return self.nom
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.nom) or "produit"
+            slug, n = base, 2
+            while Produit.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug, n = f"{base}-{n}", n + 1
+            self.slug = slug
+        # Nouvelle image envoyée depuis l'admin : convertie en WebP allégé
+        if self.image and not self.image._committed:
+            optimiser_champ_image(self.image)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("boutique:produit", args=[self.slug])
+
+    @property
+    def en_stock(self):
+        return self.stock > 0
+
+
+class MessageContact(models.Model):
+    nom = models.CharField(max_length=80)
+    prenom = models.CharField("prénom", max_length=80)
+    email = models.EmailField("adresse e-mail")
+    telephone = models.CharField("téléphone", max_length=30)
+    message = models.TextField()
+    lu = models.BooleanField(default=False)
+    recu_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-recu_le"]
+        verbose_name = "message de contact"
+        verbose_name_plural = "messages de contact"
+
+    def __str__(self):
+        return f"{self.prenom} {self.nom} — {self.recu_le:%d/%m/%Y}"
+
+
+class Commande(models.Model):
+    STATUTS = [
+        ("nouvelle", "Nouvelle"),
+        ("confirmee", "Confirmée"),
+        ("livree", "Livrée"),
+        ("annulee", "Annulée"),
+    ]
+
+    MODE_LIVRAISON = "livraison"
+    MODE_ORANGE = "orange"
+    MODE_MTN = "mtn"
+    MODE_WAVE = "wave"
+    MODES_PAIEMENT = [
+        (MODE_ORANGE, "Orange Money"),
+        (MODE_MTN, "MTN Mobile Money"),
+        (MODE_WAVE, "Wave"),
+        (MODE_LIVRAISON, "Paiement à la livraison"),
+    ]
+    MODES_MOBILE_MONEY = {MODE_ORANGE, MODE_MTN, MODE_WAVE}
+
+    PAIEMENT_A_LA_LIVRAISON = "livraison"
+    PAIEMENT_EN_ATTENTE = "attente"
+    PAIEMENT_PAYE = "paye"
+    PAIEMENT_ECHOUE = "echoue"
+    STATUTS_PAIEMENT = [
+        (PAIEMENT_A_LA_LIVRAISON, "À payer à la livraison"),
+        (PAIEMENT_EN_ATTENTE, "En attente de paiement"),
+        (PAIEMENT_PAYE, "Payé"),
+        (PAIEMENT_ECHOUE, "Paiement échoué"),
+    ]
+
+    nom_complet = models.CharField("nom complet", max_length=120)
+    telephone = models.CharField("téléphone", max_length=30)
+    email = models.EmailField("adresse e-mail", blank=True)
+    adresse = models.CharField("adresse de livraison", max_length=255)
+    total = models.PositiveIntegerField(default=0)
+    statut = models.CharField(max_length=10, choices=STATUTS, default="nouvelle")
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    mode_paiement = models.CharField(
+        "mode de paiement", max_length=10, choices=MODES_PAIEMENT, default=MODE_LIVRAISON
+    )
+    statut_paiement = models.CharField(
+        "paiement", max_length=10, choices=STATUTS_PAIEMENT, default=PAIEMENT_A_LA_LIVRAISON
+    )
+    transaction_id = models.CharField(
+        "référence de transaction", max_length=60, unique=True, null=True, blank=True
+    )
+    operateur = models.CharField(
+        "moyen utilisé", max_length=30, blank=True,
+        help_text="Moyen de paiement renvoyé par l'agrégateur (ex. OMCIV2, MOMOCI, WAVECI).",
+    )
+    paye_le = models.DateTimeField("payé le", null=True, blank=True)
+    # Évite de retirer deux fois le stock (ex. notification + retour client)
+    stock_deduit = models.BooleanField(default=False, editable=False)
+
+    class Meta:
+        ordering = ["-cree_le"]
+
+    def __str__(self):
+        return f"Commande n°{self.pk} — {self.nom_complet}"
+
+    @property
+    def est_mobile_money(self):
+        return self.mode_paiement in self.MODES_MOBILE_MONEY
+
+    @property
+    def est_payee(self):
+        return self.statut_paiement == self.PAIEMENT_PAYE
+
+
+class LigneCommande(models.Model):
+    commande = models.ForeignKey(Commande, on_delete=models.CASCADE, related_name="lignes")
+    produit = models.ForeignKey(Produit, on_delete=models.SET_NULL, null=True)
+    nom_produit = models.CharField(max_length=120)
+    prix_unitaire = models.PositiveIntegerField()
+    quantite = models.PositiveIntegerField()
+
+    @property
+    def sous_total(self):
+        return self.prix_unitaire * self.quantite

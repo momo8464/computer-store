@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erreur | Computer Store</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <!-- Page autonome : elle doit s'afficher même si le reste du site est en panne -->
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1rem;
+               font-family: Arial, sans-serif; background: #f8fafc; color: #171717; text-align: center; }
+        .carte { max-width: 28rem; padding: 2.5rem 2rem; background: #fff; border: 1px solid #e5e7eb;
+                 border-radius: 1.5rem; box-shadow: 0 0.8rem 2rem rgba(0,0,0,0.08); }
+        .code { margin: 0; color: #f5a623; font-size: 4rem; font-weight: 800; line-height: 1; }
+        h1 { font-size: 1.6rem; }
+        p { color: #6b7280; line-height: 1.6; }
+        a { display: inline-block; margin-top: 1rem; padding: 0.9rem 1.4rem; border-radius: 0.7rem;
+            background: #f5a623; color: #fff; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <main class="carte">
+        <p class="code" aria-hidden="true">500</p>
+        <h1>Oups, une erreur est survenue.</h1>
+        <p>Le problème vient de notre côté. Réessayez dans quelques minutes, ou appelez-nous au +225 05 84 64 34 99.</p>
+        <a href="/">Retour à l'accueil</a>
+    </main>
+</body>
+</html>

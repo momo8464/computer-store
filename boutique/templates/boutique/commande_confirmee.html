@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load boutique_extras %}
+
+{% block titre %}Commande confirmée | Computer Store{% endblock %}
+
+{% block contenu %}
+
+    <section class="confirmation">
+
+        <!-- Coche dessinée en CSS (stroke-dashoffset) -->
+        <svg class="coche" viewBox="0 0 52 52" aria-hidden="true">
+            <circle class="coche-cercle" cx="26" cy="26" r="24" fill="none"/>
+            <path class="coche-trait" fill="none" d="M14 27 l8 8 l16 -17"/>
+        </svg>
+
+        <h1 class="entree" style="--d: 3">Merci {{ commande.nom_complet }} !</h1>
+
+        <p class="entree" style="--d: 4">
+            Votre commande <strong>n°{{ commande.pk }}</strong> a bien été enregistrée.
+            Nous vous contactons au <strong>{{ commande.telephone }}</strong> pour organiser la livraison.
+        </p>
+
+        <p class="etat-paiement entree {% if commande.est_payee %}etat-paye{% endif %}" style="--d: 4">
+            {% if commande.est_payee %}
+                ✓ Payée par {{ commande.get_mode_paiement_display }}
+            {% else %}
+                💵 À régler à la livraison
+            {% endif %}
+        </p>
+
+        {% if commande.email %}
+            <p class="entree" style="--d: 4">Un récapitulatif a été envoyé à <strong>{{ commande.email }}</strong>.</p>
+        {% endif %}
+
+        <ul class="confirmation-lignes entree" style="--d: 5">
+            {% for ligne in commande.lignes.all %}
+                <li>
+                    <span>{{ ligne.quantite }} × {{ ligne.nom_produit }}</span>
+                    <span>{{ ligne.sous_total|fcfa }}</span>
+                </li>
+            {% endfor %}
+            <li class="confirmation-total">
+                <span>Total</span>
+                <span>{{ commande.total|fcfa }}</span>
+            </li>
+        </ul>
+
+        <a href="{% url 'boutique:accueil' %}" class="btn btn-principal entree" style="--d: 6">
+            Retour à la boutique
+            <span class="fleche" aria-hidden="true">→</span>
+        </a>
+
+    </section>
+
+{% endblock %}

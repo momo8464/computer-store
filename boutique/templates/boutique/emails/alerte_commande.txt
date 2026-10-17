@@ -1,0 +1,14 @@
+{% load boutique_extras %}{% autoescape off %}NOUVELLE COMMANDE n°{{ commande.pk }}
+
+Client : {{ commande.nom_complet }}
+Téléphone : {{ commande.telephone }}{% if commande.email %}
+E-mail : {{ commande.email }}{% endif %}
+Livraison : {{ commande.adresse }}
+
+{% for ligne in lignes %}- {{ ligne.quantite }} × {{ ligne.nom_produit }} : {{ ligne.sous_total|fcfa }}
+{% endfor %}
+Total : {{ commande.total|fcfa }}
+Paiement : {{ commande.get_mode_paiement_display }} — {{ commande.get_statut_paiement_display }}{% if commande.operateur %} ({{ commande.operateur }}){% endif %}
+
+Voir la commande : {{ lien_admin }}
+{% endautoescape %}

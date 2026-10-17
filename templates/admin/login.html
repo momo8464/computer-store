@@ -1,0 +1,119 @@
+{% extends "admin/login.html" %}
+{% load i18n static %}
+
+{% block title %}Connexion | Computer Store{% endblock %}
+
+{% block bodyclass %}{{ block.super }} connexion{% endblock %}
+
+{# La page de connexion a sa propre mise en page : pas de header ni de pied #}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+
+<!-- Formes décoratives animées en arrière-plan -->
+<div class="connexion-fond" aria-hidden="true">
+    <span class="bulle bulle-orange"></span>
+    <span class="bulle bulle-verte"></span>
+    <span class="bulle bulle-sombre"></span>
+</div>
+
+<div class="connexion-carte">
+
+    <!-- PANNEAU DE MARQUE -->
+    <aside class="connexion-marque">
+
+        <a href="/" class="connexion-logo" aria-label="Computer Store — retour au site">
+            {% include "_logo_icone.html" %}
+            <span class="connexion-logo-texte" aria-hidden="true">Computer<span>Store</span></span>
+        </a>
+
+        <div class="connexion-accroche">
+            <p class="connexion-eyebrow">ESPACE ADMINISTRATEUR</p>
+            <h1>Gérez votre boutique en toute simplicité.</h1>
+            <p>Produits, stocks, commandes et messages clients, réunis au même endroit.</p>
+        </div>
+
+        <div class="connexion-visuel">
+            <span class="anneau-admin"></span>
+            <img src="{% static 'img/pc.webp' %}" alt="">
+            <span class="puce-admin puce-a">📦 Commandes</span>
+            <span class="puce-admin puce-b">🖥️ Produits</span>
+            <span class="puce-admin puce-c">✉️ Messages</span>
+        </div>
+
+    </aside>
+
+    <!-- FORMULAIRE -->
+    <div class="connexion-formulaire" id="content-main">
+
+        <div class="connexion-entete">
+            <h2>Connexion</h2>
+            <p>Identifiez-vous pour accéder au tableau de bord.</p>
+        </div>
+
+        {% if form.errors and not form.non_field_errors %}
+            <p class="errornote">
+                {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+            </p>
+        {% endif %}
+
+        {% for error in form.non_field_errors %}
+            <p class="errornote">{{ error }}</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+            <p class="errornote">
+                {% blocktranslate trimmed %}
+                    You are authenticated as {{ username }}, but are not authorized to
+                    access this page. Would you like to login to a different account?
+                {% endblocktranslate %}
+            </p>
+        {% endif %}
+
+        <form action="{{ app_path }}" method="post" id="login-form">
+            {% csrf_token %}
+
+            <div class="form-row champ-icone">
+                {{ form.username.errors }}
+                {{ form.username.label_tag }}
+                <span class="champ-saisie">
+                    <span class="icone" aria-hidden="true">👤</span>
+                    {{ form.username }}
+                </span>
+            </div>
+
+            <div class="form-row champ-icone">
+                {{ form.password.errors }}
+                {{ form.password.label_tag }}
+                <span class="champ-saisie">
+                    <span class="icone" aria-hidden="true">🔒</span>
+                    {{ form.password }}
+                </span>
+                <input type="hidden" name="next" value="{{ next }}">
+            </div>
+
+            {% url 'admin_password_reset' as password_reset_url %}
+            {% if password_reset_url %}
+                <div class="password-reset-link">
+                    <a href="{{ password_reset_url }}">{% translate 'Forgotten your login credentials?' %}</a>
+                </div>
+            {% endif %}
+
+            <div class="submit-row">
+                <button type="submit" class="bouton-connexion">
+                    Se connecter
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </form>
+
+        <a href="/" class="retour-site">
+            <span aria-hidden="true">←</span> Retour au site
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

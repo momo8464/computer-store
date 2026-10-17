@@ -1,0 +1,6 @@
+﻿# Fins de ligne normalisées (LF dans le dépôt), images traitées comme binaires
+* text=auto
+*.png binary
+*.jpg binary
+*.webp binary
+

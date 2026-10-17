@@ -1,0 +1,961 @@
+/* =====================================================
+   MOTION DESIGN — Computer Store
+   100 % CSS : aucune ligne de JavaScript.
+
+   1. Courbes et durées
+   2. Transitions entre les pages (View Transitions)
+   3. Barre de progression du scroll
+   4. Header
+   5. Entrées au chargement (hero, titres de pages)
+   6. Hero : formes, image flottante, anneau, puces
+   7. Bandeau défilant
+   8. Apparitions au scroll (scroll-driven animations)
+   9. Compteurs animés
+   10. Cartes produits et boutons
+   11. Notifications
+   12. Confirmation de commande
+   13. Accessibilité : mouvement réduit
+   ===================================================== */
+
+
+/* ===================================
+1. COURBES ET DURÉES
+=================================== */
+
+:root {
+--ease-sortie: cubic-bezier(0.16, 1, 0.3, 1);
+--ease-rebond: cubic-bezier(0.34, 1.56, 0.64, 1);
+--ease-doux: cubic-bezier(0.45, 0, 0.55, 1);
+
+--duree-rapide: 0.25s;
+--duree: 0.6s;
+--duree-lente: 0.9s;
+
+--decalage: 0.09s;
+}
+
+
+/* ===================================
+2. TRANSITIONS ENTRE LES PAGES
+   L'image d'un produit « voyage » de la carte
+   jusqu'à sa fiche grâce à view-transition-name.
+=================================== */
+
+@view-transition {
+navigation: auto;
+}
+
+::view-transition-old(root) {
+animation: page-sortie 0.25s var(--ease-doux) both;
+}
+
+::view-transition-new(root) {
+animation: page-entree 0.45s var(--ease-sortie) both;
+}
+
+::view-transition-group(*) {
+animation-duration: 0.55s;
+animation-timing-function: var(--ease-sortie);
+}
+
+@keyframes page-sortie {
+to { opacity: 0; transform: translateY(-0.8rem); }
+}
+
+@keyframes page-entree {
+from { opacity: 0; transform: translateY(1.2rem); }
+}
+
+
+/* ===================================
+3. BARRE DE PROGRESSION DU SCROLL
+=================================== */
+
+.progression-scroll {
+position: fixed;
+inset: 0 0 auto 0;
+z-index: 1100;
+
+height: 0.25rem;
+
+background: linear-gradient(90deg, var(--orange), var(--vert));
+
+transform-origin: left;
+transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+.progression-scroll {
+    animation: progression linear both;
+    animation-timeline: scroll(root block);
+}
+}
+
+@keyframes progression {
+to { transform: scaleX(1); }
+}
+
+
+/* ===================================
+4. HEADER
+=================================== */
+
+.header {
+animation: header-descend var(--duree) var(--ease-sortie) both;
+}
+
+@keyframes header-descend {
+from { transform: translateY(-100%); opacity: 0; }
+}
+
+/* Le header se compacte et devient « verre dépoli » au scroll */
+@supports (animation-timeline: scroll()) {
+.header {
+    animation:
+        header-descend var(--duree) var(--ease-sortie) both,
+        header-compact linear both;
+    animation-timeline: auto, scroll(root block);
+    animation-range: normal, 0 12rem;
+}
+
+.header .logo {
+    transform-origin: left center;
+
+    animation: logo-compact linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 12rem;
+}
+}
+
+@keyframes header-compact {
+to {
+    padding-block: 0.35rem;
+    background-color: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(0.8rem);
+    box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.08);
+}
+}
+
+@keyframes logo-compact {
+to { scale: 0.85; }
+}
+
+/* Logo : l'écran s'allume, le C se dessine, le point vert apparaît puis pulse */
+.logo-icone .logo-ecran {
+transform-box: fill-box;
+transform-origin: center;
+
+animation: logo-ecran 0.7s var(--ease-rebond) 0.2s both;
+}
+
+.logo-icone .logo-c {
+stroke-dasharray: 100;
+stroke-dashoffset: 0;
+
+animation: logo-dessine 0.9s var(--ease-sortie) 0.6s both;
+}
+
+.logo-icone .logo-point {
+transform-box: fill-box;
+transform-origin: center;
+
+animation:
+    logo-point 0.6s var(--ease-rebond) 1.2s both,
+    logo-pulse 2.6s var(--ease-doux) 2s infinite;
+}
+
+@keyframes logo-ecran {
+from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+}
+
+@keyframes logo-dessine {
+from { stroke-dashoffset: 100; }
+to { stroke-dashoffset: 0; }
+}
+
+@keyframes logo-point {
+from { transform: scale(0); }
+}
+
+@keyframes logo-pulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.45; }
+}
+
+/* Survol : l'écran s'incline et le C se redessine */
+.logo .logo-icone,
+.footer-logo .logo-icone {
+transition: transform 0.5s var(--ease-rebond);
+}
+
+.logo:hover .logo-icone,
+.footer-logo:hover .logo-icone {
+transform: rotate(-6deg) scale(1.08);
+}
+
+.logo:hover .logo-c,
+.footer-logo:hover .logo-c {
+animation: logo-redessine 0.8s var(--ease-sortie);
+}
+
+@keyframes logo-redessine {
+from { stroke-dashoffset: 100; }
+to { stroke-dashoffset: 0; }
+}
+
+/* Le texte du logo glisse depuis la gauche */
+.header .logo-texte {
+animation: logo-texte 0.7s var(--ease-sortie) 0.5s both;
+}
+
+@keyframes logo-texte {
+from { opacity: 0; transform: translateX(-0.8rem); }
+}
+
+/* Soulignement animé des liens de navigation */
+.header nav a:not(.lien-panier) {
+position: relative;
+}
+
+.header nav a:not(.lien-panier)::after {
+content: "";
+
+position: absolute;
+left: 1rem;
+right: 1rem;
+bottom: 0.35rem;
+
+height: 0.15rem;
+
+border-radius: 1rem;
+
+background-color: var(--orange);
+
+transform: scaleX(0);
+transform-origin: right;
+
+transition: transform 0.35s var(--ease-sortie);
+}
+
+.header nav a:not(.lien-panier):hover::after {
+transform: scaleX(1);
+transform-origin: left;
+}
+
+/* Menu mobile : les liens arrivent l'un après l'autre à l'ouverture */
+@media screen and (max-width: 700px) {
+#menu:target ~ .header .menu-principal li {
+    animation: menu-lien 0.45s var(--ease-sortie) both;
+    animation-delay: calc(var(--i, 0) * 0.05s + 0.08s);
+}
+
+.header nav a:not(.lien-panier)::after {
+    display: none;
+}
+}
+
+@keyframes menu-lien {
+from { opacity: 0; transform: translateX(1.2rem); }
+}
+
+/* Le compteur du panier « rebondit » à chaque chargement */
+.compteur-panier {
+animation: rebond 0.7s var(--ease-rebond) 0.5s both;
+}
+
+@keyframes rebond {
+0% { transform: scale(0); }
+60% { transform: scale(1.35); }
+100% { transform: scale(1); }
+}
+
+.lien-panier:hover span[aria-hidden="true"]:first-child {
+animation: secoue 0.5s var(--ease-doux);
+}
+
+@keyframes secoue {
+25% { rotate: -12deg; }
+50% { rotate: 10deg; }
+75% { rotate: -6deg; }
+}
+
+
+/* ===================================
+5. ENTRÉES AU CHARGEMENT
+   --d : ordre d'apparition (décalage en cascade)
+=================================== */
+
+.entree {
+animation: monte var(--duree-lente) var(--ease-sortie) both;
+animation-delay: calc(var(--d, 0) * var(--decalage) + 0.15s);
+}
+
+@keyframes monte {
+from {
+    opacity: 0;
+    transform: translateY(1.8rem);
+    filter: blur(0.3rem);
+}
+}
+
+/* Titre du hero : chaque mot surgit depuis le bas */
+.titre-anime span {
+animation: mot var(--duree-lente) var(--ease-sortie) both;
+animation-delay: calc(var(--i) * var(--decalage) + 0.25s);
+}
+
+@keyframes mot {
+from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(4deg);
+    filter: blur(0.4rem);
+}
+}
+
+/* Le mot clé reçoit un soulignement qui se dessine */
+.mot-accent {
+position: relative;
+}
+
+.mot-accent::after {
+content: "";
+
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0.05em;
+z-index: -1;
+
+height: 0.22em;
+
+border-radius: 1rem;
+
+background-color: rgba(245, 166, 35, 0.3);
+
+transform: scaleX(0);
+transform-origin: left;
+
+animation: souligne 0.8s var(--ease-sortie) 1.1s forwards;
+}
+
+@keyframes souligne {
+to { transform: scaleX(1); }
+}
+
+/* Point « en direct » du badge */
+.point-live {
+animation: pulse 2s var(--ease-doux) infinite;
+}
+
+@keyframes pulse {
+0% { box-shadow: 0 0 0 0 rgba(22, 128, 60, 0.55); }
+70% { box-shadow: 0 0 0 0.6rem rgba(22, 128, 60, 0); }
+100% { box-shadow: 0 0 0 0 rgba(22, 128, 60, 0); }
+}
+
+
+/* ===================================
+6. HERO : FORMES, IMAGE, ANNEAU, PUCES
+=================================== */
+
+.hero {
+animation: zoom-entree var(--duree-lente) var(--ease-sortie) both;
+}
+
+@keyframes zoom-entree {
+from { opacity: 0; transform: scale(0.97); }
+}
+
+.forme-orange {
+animation: derive-1 14s var(--ease-doux) infinite alternate;
+}
+
+.forme-verte {
+animation: derive-2 18s var(--ease-doux) infinite alternate;
+}
+
+@keyframes derive-1 {
+to { transform: translate(-6rem, 5rem) scale(1.2); }
+}
+
+@keyframes derive-2 {
+to { transform: translate(8rem, -4rem) scale(0.85); }
+}
+
+.forme-grille {
+animation: grille 30s linear infinite;
+}
+
+@keyframes grille {
+to { background-position: 2.5rem 2.5rem; }
+}
+
+/* Image qui apparaît puis flotte en continu */
+.hero-image {
+animation: image-entree 1.1s var(--ease-sortie) 0.35s both;
+}
+
+@keyframes image-entree {
+from { opacity: 0; transform: translateX(3rem) rotate(3deg) scale(0.92); }
+}
+
+.flotte {
+animation: flotte 6s var(--ease-doux) infinite;
+filter: drop-shadow(0 1.5rem 1.5rem rgba(0, 0, 0, 0.15));
+}
+
+@keyframes flotte {
+0%, 100% { translate: 0 0; }
+50% { translate: 0 -1rem; }
+}
+
+/* Le survol du hero ne doit plus écraser la flottaison */
+.hero:hover .hero-image img {
+transform: scale(1.04) rotate(-1.5deg);
+}
+
+.anneau {
+animation: tourne 28s linear infinite;
+}
+
+@keyframes tourne {
+to { rotate: 360deg; }
+}
+
+.puce-flottante {
+animation:
+    puce-entree 0.8s var(--ease-rebond) both,
+    flotte 5s var(--ease-doux) infinite;
+}
+
+.puce-1 { animation-delay: 1s, 1.8s; }
+.puce-2 { animation-delay: 1.2s, 0.6s; }
+.puce-3 { animation-delay: 1.4s, 2.6s; }
+
+@keyframes puce-entree {
+from { opacity: 0; transform: scale(0.4); }
+}
+
+/* Indicateur de scroll */
+.indicateur-scroll {
+animation: monte 0.8s var(--ease-sortie) 1.6s both;
+}
+
+.indicateur-scroll span {
+animation: molette 1.8s var(--ease-doux) infinite;
+}
+
+@keyframes molette {
+0% { opacity: 0; transform: translateY(0); }
+30% { opacity: 1; }
+100% { opacity: 0; transform: translateY(0.9rem); }
+}
+
+/* Parallaxe : le hero s'éloigne légèrement quand on descend */
+@supports (animation-timeline: view()) {
+.hero-contenu {
+    animation: parallaxe linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+}
+}
+
+@keyframes parallaxe {
+to { transform: translateY(4rem) scale(0.96); opacity: 0.3; }
+}
+
+
+/* ===================================
+7. BANDEAU DÉFILANT
+=================================== */
+
+.bandeau-piste {
+animation: defile 30s linear infinite;
+}
+
+.bandeau:hover .bandeau-piste {
+animation-play-state: paused;
+}
+
+@keyframes defile {
+to { transform: translateX(-50%); }
+}
+
+.bandeau .etoile {
+display: inline-block;
+
+animation: tourne 6s linear infinite;
+}
+
+
+/* ===================================
+8. APPARITIONS AU SCROLL
+   Utilise les « scroll-driven animations » natives.
+   Sans support : le contenu reste simplement visible.
+=================================== */
+
+@supports (animation-timeline: view()) {
+
+.revele,
+.revele-gauche,
+.revele-droite {
+    animation-timing-function: var(--ease-sortie);
+    animation-fill-mode: both;
+    animation-timeline: view();
+    /* --i décale légèrement chaque élément d'une même rangée */
+    animation-range: entry calc(5% + var(--i, 0) * 6%) cover calc(28% + var(--i, 0) * 6%);
+}
+
+.revele { animation-name: revele-bas; }
+.revele-gauche { animation-name: revele-gauche; }
+.revele-droite { animation-name: revele-droite; }
+
+}
+
+@keyframes revele-bas {
+from {
+    opacity: 0;
+    transform: translateY(3rem) scale(0.97);
+}
+}
+
+@keyframes revele-gauche {
+from {
+    opacity: 0;
+    transform: translateX(-4rem) rotate(-2deg);
+}
+}
+
+@keyframes revele-droite {
+from {
+    opacity: 0;
+    transform: translateX(4rem);
+}
+}
+
+/* Icônes des avantages */
+.avantage-icon {
+transition:
+    transform 0.5s var(--ease-rebond),
+    background-color 0.3s;
+}
+
+.avantage:hover .avantage-icon {
+transform: rotate(-10deg) scale(1.15);
+
+background-color: var(--orange);
+}
+
+.avantage {
+transition:
+    transform 0.4s var(--ease-sortie),
+    box-shadow 0.4s var(--ease-sortie),
+    border-color 0.4s;
+}
+
+.avantage:hover {
+border-color: rgba(245, 166, 35, 0.5);
+}
+
+/* Image de la section À propos : léger flottement */
+.apropos-image img {
+animation: flotte 7s var(--ease-doux) infinite;
+}
+
+
+/* ===================================
+9. COMPTEURS ANIMÉS
+   La valeur vient de Django (--cible), l'animation
+   fait défiler les chiffres de 0 à la valeur.
+=================================== */
+
+@property --compte {
+syntax: "<integer>";
+initial-value: 0;
+inherits: false;
+}
+
+@supports (animation-timeline: view()) {
+.compteur-valeur {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.compteur {
+    counter-reset: compte var(--compte);
+
+    animation: compte linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 40%;
+}
+
+.compteur::after {
+    content: counter(compte);
+}
+}
+
+@keyframes compte {
+from { --compte: 0; }
+to { --compte: var(--cible); }
+}
+
+
+/* ===================================
+10. CARTES PRODUITS ET BOUTONS
+=================================== */
+
+.produit {
+transition:
+    transform 0.5s var(--ease-sortie),
+    box-shadow 0.5s var(--ease-sortie),
+    border-color 0.4s;
+}
+
+.produit:hover {
+transform: translateY(-0.6rem) rotateX(2deg);
+
+border-color: rgba(245, 166, 35, 0.45);
+}
+
+/* Reflet lumineux qui balaye la carte au survol */
+.produit-image::after {
+content: "";
+
+position: absolute;
+inset: 0;
+
+background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 70%
+);
+
+transform: translateX(-100%);
+
+pointer-events: none;
+}
+
+.produit:hover .produit-image::after {
+transition: transform 0.9s var(--ease-sortie);
+
+transform: translateX(100%);
+}
+
+.produit-image img {
+transition: transform 0.6s var(--ease-sortie);
+}
+
+.produit:hover .produit-image img {
+transform: scale(1.1) rotate(-3deg);
+}
+
+/* Badge qui pulse doucement */
+.badge-produit {
+animation: badge 2.4s var(--ease-doux) infinite;
+}
+
+@keyframes badge {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.08); }
+}
+
+/* Bouton « Ajouter » : le + pivote */
+.btn-acheter span {
+display: inline-block;
+
+transition: transform 0.4s var(--ease-rebond);
+}
+
+.btn-acheter:hover span {
+transform: rotate(90deg) scale(1.3);
+}
+
+.produit button:active,
+.btn:active,
+.button-contact button:active {
+transform: scale(0.96);
+}
+
+/* Flèches qui avancent au survol */
+.fleche {
+display: inline-block;
+
+transition: transform 0.35s var(--ease-rebond);
+}
+
+a:hover > .fleche,
+button:hover > .fleche {
+transform: translateX(0.35rem);
+}
+
+/* Brillance sur le bouton principal */
+.btn-principal {
+position: relative;
+
+overflow: hidden;
+
+isolation: isolate;
+}
+
+.btn-principal::before {
+content: "";
+
+position: absolute;
+inset: 0;
+z-index: -1;
+
+background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 80%
+);
+
+transform: translateX(-120%);
+
+animation: brillance 3.5s var(--ease-doux) 2s infinite;
+}
+
+@keyframes brillance {
+0% { transform: translateX(-120%); }
+35%, 100% { transform: translateX(120%); }
+}
+
+/* Filtres : la puce active apparaît avec un rebond */
+.filtre.actif {
+animation: rebond 0.5s var(--ease-rebond);
+}
+
+/* Champs de formulaire qui se soulèvent au focus */
+.contact input,
+.contact textarea {
+transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.3s var(--ease-sortie);
+}
+
+.contact input:focus,
+.contact textarea:focus {
+transform: translateY(-0.15rem);
+}
+
+.contact.erreur input,
+.contact.erreur textarea {
+animation: tremble 0.45s var(--ease-doux);
+}
+
+@keyframes tremble {
+20%, 60% { transform: translateX(-0.4rem); }
+40%, 80% { transform: translateX(0.4rem); }
+}
+
+/* Liens de contact */
+.contact-details a > span {
+transition: transform 0.4s var(--ease-rebond), background-color 0.3s;
+}
+
+.contact-details a:hover > span {
+transform: scale(1.15) rotate(-8deg);
+
+background-color: #fff1d6;
+}
+
+/* Footer : liseré dégradé animé */
+footer {
+position: relative;
+}
+
+footer::before {
+content: "";
+
+position: absolute;
+inset: 0 0 auto 0;
+
+height: 0.25rem;
+
+background: linear-gradient(90deg, var(--orange), var(--vert), var(--orange));
+background-size: 200% 100%;
+
+animation: degrade 6s linear infinite;
+}
+
+@keyframes degrade {
+to { background-position: 200% 0; }
+}
+
+.footer-links a,
+.footer-contact a {
+transition: color 0.3s, transform 0.3s var(--ease-sortie);
+}
+
+.footer-links a:hover,
+.footer-contact a:hover {
+transform: translateX(0.3rem);
+}
+
+/* Page produit : anneau décoratif */
+.fiche-image .anneau {
+width: 70%;
+}
+
+.fiche-image {
+animation: image-entree 1s var(--ease-sortie) both;
+}
+
+/* Icône des états vides */
+.vide-icone {
+animation: flotte 3s var(--ease-doux) infinite;
+}
+
+
+/* ===================================
+11. NOTIFICATIONS
+   Glissent depuis la droite puis disparaissent seules.
+=================================== */
+
+.notification {
+animation: notification 5.5s var(--ease-sortie) both;
+}
+
+.notification:nth-child(2) { animation-delay: 0.15s; }
+.notification:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes notification {
+0% { opacity: 0; transform: translateX(110%) scale(0.9); }
+8% { opacity: 1; transform: translateX(0) scale(1); }
+88% { opacity: 1; transform: translateX(0); }
+100% { opacity: 0; transform: translateX(110%); visibility: hidden; }
+}
+
+.notification-icone {
+animation: rebond 0.6s var(--ease-rebond) 0.4s both;
+}
+
+
+/* ===================================
+12. CONFIRMATION DE COMMANDE
+   La coche se dessine trait par trait.
+=================================== */
+
+.coche-cercle {
+stroke-dasharray: 151;
+stroke-dashoffset: 151;
+
+animation: dessine 0.8s var(--ease-sortie) 0.2s forwards;
+}
+
+.coche-trait {
+stroke-dasharray: 40;
+stroke-dashoffset: 40;
+
+animation: dessine 0.5s var(--ease-sortie) 0.85s forwards;
+}
+
+.coche {
+animation: rebond 0.6s var(--ease-rebond) 1.2s;
+}
+
+@keyframes dessine {
+to { stroke-dashoffset: 0; }
+}
+
+
+/* ===================================
+14. PAIEMENT
+=================================== */
+
+.option-coche {
+transition: opacity 0.3s, transform 0.45s var(--ease-rebond);
+}
+
+.option-paiement:has(input:checked) .option-marque {
+animation: rebond 0.5s var(--ease-rebond);
+}
+
+/* Le téléphone de la page de test glisse depuis le bas */
+.telephone {
+animation: telephone-entree 0.9s var(--ease-sortie) 0.15s both;
+}
+
+@keyframes telephone-entree {
+from { opacity: 0; transform: translateY(3rem) rotate(-2deg) scale(0.96); }
+}
+
+.telephone-montant {
+animation: rebond 0.7s var(--ease-rebond) 0.7s both;
+}
+
+.point-attente {
+animation: pulse-attente 1.4s var(--ease-doux) infinite;
+}
+
+@keyframes pulse-attente {
+0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--op) 60%, transparent); }
+100% { box-shadow: 0 0 0 0.7rem transparent; }
+}
+
+.icone-echec {
+animation: rebond 0.6s var(--ease-rebond) both, tremble 0.5s var(--ease-doux) 0.6s;
+}
+
+.icone-attente {
+animation: rebond 0.6s var(--ease-rebond) both, sablier 2s var(--ease-doux) 0.8s infinite;
+}
+
+@keyframes sablier {
+0%, 40% { rotate: 0deg; }
+50%, 90% { rotate: 180deg; }
+100% { rotate: 360deg; }
+}
+
+
+/* ===================================
+13. ACCESSIBILITÉ : MOUVEMENT RÉDUIT
+   Respecte le réglage système de l'utilisateur.
+=================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+*,
+*::before,
+*::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+.revele,
+.revele-gauche,
+.revele-droite,
+.hero-contenu,
+.compteur {
+    animation: none !important;
+}
+
+.compteur-valeur {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    clip-path: none !important;
+}
+
+.compteur::after {
+    content: none;
+}
+
+.coche-cercle,
+.coche-trait {
+    stroke-dashoffset: 0;
+}
+
+@view-transition {
+    navigation: none;
+}
+}

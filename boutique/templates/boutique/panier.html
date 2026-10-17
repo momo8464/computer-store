@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load boutique_extras %}
+
+{% block titre %}Mon panier | Computer Store{% endblock %}
+
+{% block contenu %}
+
+    <div class="section-introduction page-titre">
+        <p class="section-eyebrow entree" style="--d: 0">VOTRE SÉLECTION</p>
+        <h1 class="entree" style="--d: 1">Mon panier.</h1>
+    </div>
+
+    {% if lignes %}
+
+        <div class="panier">
+
+            <ul class="panier-lignes">
+                {% for ligne in lignes %}
+                    <li class="panier-ligne entree" style="--d: {{ forloop.counter|add:1 }}">
+
+                        <a href="{{ ligne.produit.get_absolute_url }}" class="panier-image">
+                            <img
+                                src="{{ ligne.produit.image.url }}"
+                                alt=""
+                                style="view-transition-name: produit-{{ ligne.produit.id }}"
+                            >
+                        </a>
+
+                        <div class="panier-infos">
+                            <p class="categorie">{{ ligne.produit.categorie.nom }}</p>
+                            <h2><a href="{{ ligne.produit.get_absolute_url }}">{{ ligne.produit.nom }}</a></h2>
+                            <p class="panier-prix-unitaire">{{ ligne.produit.prix|fcfa }} l'unité</p>
+                        </div>
+
+                        <form
+                            action="{% url 'boutique:panier_modifier' ligne.produit.id %}"
+                            method="post"
+                            class="panier-quantite"
+                        >
+                            {% csrf_token %}
+                            <label for="quantite-{{ ligne.produit.id }}" class="visuellement-cache">
+                                Quantité pour {{ ligne.produit.nom }}
+                            </label>
+                            <input
+                                type="number"
+                                id="quantite-{{ ligne.produit.id }}"
+                                name="quantite"
+                                value="{{ ligne.quantite }}"
+                                min="1"
+                                max="{{ ligne.produit.stock }}"
+                            >
+                            <button type="submit">Mettre à jour</button>
+                        </form>
+
+                        <p class="panier-sous-total">{{ ligne.sous_total|fcfa }}</p>
+
+                        <form action="{% url 'boutique:panier_retirer' ligne.produit.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="panier-retirer" aria-label="Retirer {{ ligne.produit.nom }} du panier">
+                                ✕
+                            </button>
+                        </form>
+
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <aside class="panier-resume entree" style="--d: 3">
+
+                <h2>Récapitulatif</h2>
+
+                <p class="panier-total">
+                    <span>Total</span>
+                    <strong>{{ total|fcfa }}</strong>
+                </p>
+
+                <p class="panier-note">Nous vous appelons pour confirmer la livraison.</p>
+
+                <form method="post" class="formulaire-commande">
+                    {% csrf_token %}
+                    {% include "boutique/_champ.html" with champ=form.nom_complet %}
+                    {% include "boutique/_champ.html" with champ=form.telephone %}
+                    {% include "boutique/_champ.html" with champ=form.email %}
+                    {% include "boutique/_champ.html" with champ=form.adresse %}
+
+                    {% include "boutique/_choix_paiement.html" with champ=form.mode_paiement %}
+
+                    {% if simulation %}
+                        <p class="bandeau-test">
+                            <strong>Mode test</strong> — aucun argent n'est débité tant que les clés CinetPay ne sont pas configurées.
+                        </p>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-principal btn-large">
+                        <span class="texte-mobile-money">Payer {{ total|fcfa }}</span>
+                        <span class="texte-livraison">Valider la commande</span>
+                        <span class="fleche" aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+            </aside>
+
+        </div>
+
+    {% else %}
+
+        <div class="vide entree" style="--d: 2">
+            <p class="vide-icone" aria-hidden="true">🛒</p>
+            <p>Votre panier est vide pour le moment.</p>
+            <a href="{% url 'boutique:accueil' %}#produit" class="btn btn-principal">
+                Découvrir nos produits
+                <span class="fleche" aria-hidden="true">→</span>
+            </a>
+        </div>
+
+    {% endif %}
+
+{% endblock %}

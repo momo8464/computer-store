@@ -1,0 +1,15 @@
+{% load boutique_extras %}{% autoescape off %}Bonjour {{ commande.nom_complet }},
+
+Merci pour votre commande n°{{ commande.pk }} chez Computer Store.
+{% if commande.est_payee %}Votre paiement a été reçu.{% else %}Vous réglerez à la livraison.{% endif %}
+Nous vous appelons au {{ commande.telephone }} pour organiser la livraison.
+
+{% for ligne in lignes %}- {{ ligne.quantite }} × {{ ligne.nom_produit }} : {{ ligne.sous_total|fcfa }}
+{% endfor %}
+Total : {{ commande.total|fcfa }}
+Paiement : {{ commande.get_mode_paiement_display }} — {{ commande.get_statut_paiement_display }}
+Livraison : {{ commande.adresse }}
+
+À très bientôt,
+Computer Store — +225 05 84 64 34 99
+{% endautoescape %}

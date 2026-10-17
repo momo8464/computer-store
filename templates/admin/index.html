@@ -1,0 +1,128 @@
+{% extends "admin/index.html" %}
+{% load admin_extras boutique_extras %}
+
+{% block content_title %}
+    <div class="titre-tableau">
+        <p class="eyebrow-admin">TABLEAU DE BORD</p>
+        <h1>Bonjour {% firstof user.get_short_name user.get_username %} 👋</h1>
+        <p>Voici un aperçu de l'activité de Computer Store.</p>
+    </div>
+{% endblock %}
+
+{% block content %}
+{% tableau_de_bord as tdb %}
+
+<div id="content-main">
+
+    <!-- CHIFFRES CLÉS -->
+    <section class="cartes-stats" aria-label="Chiffres clés">
+
+        <a href="{% url 'admin:boutique_produit_changelist' %}?actif__exact=1" class="carte-stat" style="--i: 0">
+            <span class="carte-stat-icone" aria-hidden="true">🖥️</span>
+            <span class="carte-stat-valeur">{{ tdb.produits_actifs }}</span>
+            <span class="carte-stat-libelle">Produits en ligne</span>
+        </a>
+
+        <a href="{% url 'admin:boutique_commande_changelist' %}?statut__exact=nouvelle" class="carte-stat carte-orange" style="--i: 1">
+            <span class="carte-stat-icone" aria-hidden="true">📦</span>
+            <span class="carte-stat-valeur">{{ tdb.commandes_nouvelles }}</span>
+            <span class="carte-stat-libelle">Nouvelles commandes</span>
+        </a>
+
+        <a href="{% url 'admin:boutique_commande_changelist' %}" class="carte-stat carte-verte" style="--i: 2">
+            <span class="carte-stat-icone" aria-hidden="true">💰</span>
+            <span class="carte-stat-valeur">{{ tdb.chiffre_affaires|fcfa }}</span>
+            <span class="carte-stat-libelle">Chiffre d'affaires</span>
+        </a>
+
+        <a href="{% url 'admin:boutique_messagecontact_changelist' %}?lu__exact=0" class="carte-stat" style="--i: 3">
+            <span class="carte-stat-icone" aria-hidden="true">✉️</span>
+            <span class="carte-stat-valeur">{{ tdb.messages_non_lus }}</span>
+            <span class="carte-stat-libelle">Messages non lus</span>
+        </a>
+
+    </section>
+
+    <div class="grille-tableau">
+
+        <!-- DERNIÈRES COMMANDES -->
+        <section class="module bloc-tableau" style="--i: 4">
+            <h2>Dernières commandes</h2>
+            {% if tdb.dernieres_commandes %}
+                <table>
+                    <thead>
+                        <tr><th>N°</th><th>Client</th><th>Total</th><th>Paiement</th><th>Statut</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for commande in tdb.dernieres_commandes %}
+                            <tr>
+                                <td><a href="{% url 'admin:boutique_commande_change' commande.pk %}">#{{ commande.pk }}</a></td>
+                                <td>{{ commande.nom_complet }}<br><span class="mini quiet">{{ commande.cree_le|date:"d/m/Y H:i" }}</span></td>
+                                <td>{{ commande.total|fcfa }}</td>
+                                <td>
+                                    <span class="pastille pastille-paiement-{{ commande.statut_paiement }}">{{ commande.get_statut_paiement_display }}</span><br>
+                                    <span class="mini quiet">{{ commande.get_mode_paiement_display }}</span>
+                                </td>
+                                <td><span class="pastille pastille-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="vide-admin">Aucune commande pour le moment.</p>
+            {% endif %}
+        </section>
+
+        <div class="colonne-tableau">
+
+            <!-- MESSAGES NON LUS -->
+            <section class="module bloc-tableau" style="--i: 5">
+                <h2>Messages non lus</h2>
+                {% if tdb.derniers_messages %}
+                    <ul class="liste-tableau">
+                        {% for message in tdb.derniers_messages %}
+                            <li>
+                                <a href="{% url 'admin:boutique_messagecontact_change' message.pk %}">
+                                    <strong>{{ message.prenom }} {{ message.nom }}</strong>
+                                    <span>{{ message.message|truncatechars:60 }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="vide-admin">Tous les messages ont été lus. 🎉</p>
+                {% endif %}
+            </section>
+
+            <!-- STOCK FAIBLE -->
+            <section class="module bloc-tableau" style="--i: 6">
+                <h2>Stock faible (≤ {{ tdb.seuil_stock }})</h2>
+                {% if tdb.stock_faible %}
+                    <ul class="liste-tableau">
+                        {% for produit in tdb.stock_faible %}
+                            <li>
+                                <a href="{% url 'admin:boutique_produit_change' produit.pk %}">
+                                    <strong>{{ produit.nom }}</strong>
+                                    <span class="pastille {% if produit.stock == 0 %}pastille-annulee{% else %}pastille-nouvelle{% endif %}">
+                                        {{ produit.stock }} en stock
+                                    </span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="vide-admin">Tous les stocks sont suffisants. ✅</p>
+                {% endif %}
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- APPLICATIONS -->
+    <div class="applications">
+        {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Computer Store" }}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+{% endblock %}
+
+{% block branding %}
+    <a href="{% url 'admin:index' %}" class="marque-admin">
+        {% include "_logo_icone.html" with classe="marque-logo" %}
+        <span class="marque-texte">
+            <strong>Computer Store</strong>
+            <small>Administration</small>
+        </span>
+    </a>
+    {% if user.is_anonymous %}
+        {% include "admin/color_theme_toggle.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block welcome-msg %}
+    <span class="bienvenue">
+        <span class="avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
+        Bonjour, <strong>{% firstof user.get_short_name user.get_username %}</strong>
+    </span>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block footer %}
+    <div class="pied-admin">
+        © {% now "Y" %} Computer Store — Espace d'administration
+    </div>
+{% endblock %}

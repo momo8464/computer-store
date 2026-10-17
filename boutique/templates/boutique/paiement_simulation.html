@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load boutique_extras %}
+
+{% block titre %}Paiement {{ commande.get_mode_paiement_display }} (test) | Computer Store{% endblock %}
+
+{% block contenu %}
+
+    <section class="simulation simulation-{{ commande.mode_paiement }}">
+
+        <p class="bandeau-test entree" style="--d: 0">
+            <strong>Mode test</strong> — cette page remplace la page de paiement CinetPay.
+            Aucun argent n'est débité.
+        </p>
+
+        <div class="telephone">
+
+            <div class="telephone-entete">
+                <span class="option-marque" aria-hidden="true">
+                    {% if commande.mode_paiement == "orange" %}OM{% elif commande.mode_paiement == "mtn" %}MoMo{% else %}W{% endif %}
+                </span>
+                <strong>{{ commande.get_mode_paiement_display }}</strong>
+            </div>
+
+            <div class="telephone-corps">
+
+                <p class="telephone-label">Paiement à</p>
+                <p class="telephone-marchand">Computer Store</p>
+
+                <p class="telephone-montant">{{ commande.total|fcfa }}</p>
+
+                <dl class="telephone-details">
+                    <div><dt>Commande</dt><dd>n°{{ commande.pk }}</dd></div>
+                    <div><dt>Numéro</dt><dd>{{ commande.telephone }}</dd></div>
+                    <div><dt>Référence</dt><dd>{{ commande.transaction_id }}</dd></div>
+                </dl>
+
+                <p class="telephone-attente">
+                    <span class="point-attente" aria-hidden="true"></span>
+                    En attente de votre validation
+                </p>
+
+                <form method="post" class="telephone-actions">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="payer" class="btn btn-principal btn-large">
+                        Confirmer le paiement
+                    </button>
+                    <button type="submit" name="action" value="annuler" class="btn btn-secondaire">
+                        Annuler
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+{% endblock %}
