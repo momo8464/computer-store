@@ -1,0 +1,10 @@
+{% autoescape off %}NOUVEL AVIS À PUBLIER
+
+Produit : {{ avis.produit.nom }}
+Note : {{ avis.note }}/5
+Auteur : {{ avis.nom }}
+
+{{ avis.commentaire }}
+
+Publier ou supprimer l'avis : {{ lien_admin }}
+{% endautoescape %}

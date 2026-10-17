@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Commande, MessageContact
+from .models import Avis, Commande, MessageContact
 
 
 class ContactForm(forms.ModelForm):
@@ -46,3 +46,28 @@ class ChoixPaiementForm(forms.Form):
     mode_paiement = forms.ChoiceField(
         label="Moyen de paiement", choices=Commande.MODES_PAIEMENT, widget=forms.RadioSelect
     )
+
+
+class AvisForm(forms.ModelForm):
+    # Champ piège invisible pour les humains : s'il est rempli, c'est un robot
+    site_web = forms.CharField(required=False, widget=forms.TextInput(attrs={
+        "tabindex": "-1", "autocomplete": "off",
+    }))
+
+    class Meta:
+        model = Avis
+        fields = ["note", "nom", "commentaire"]
+        widgets = {
+            "note": forms.RadioSelect,
+            "nom": forms.TextInput(attrs={"placeholder": "Ex. Awa", "autocomplete": "given-name"}),
+            "commentaire": forms.Textarea(attrs={
+                "rows": 4, "maxlength": 1000,
+                "placeholder": "Qu'avez-vous pensé de ce produit ?",
+            }),
+        }
+        labels = {"note": "Votre note", "commentaire": "Votre avis"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Pas de choix vide « --------- » parmi les étoiles
+        self.fields["note"].choices = Avis.NOTES

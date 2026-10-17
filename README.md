@@ -37,6 +37,13 @@ python manage.py runserver
 * 📩 Formulaire de contact réellement enregistré, avec validation et notifications
 * 📊 Chiffres clés (produits, catégories, commandes) calculés par Django
 
+### 🛍️ Fiches produits enrichies
+
+* **Plusieurs photos par produit** : ajoutez-les dans l'administration, en bas de la fiche du produit (section « Photos »). Sur le site, une galerie avec vignettes permet de passer d'une photo à l'autre, sans JavaScript. Les photos sont converties en WebP automatiquement.
+* **Prix barrés** : remplissez « ancien prix » pour afficher le prix barré, le pourcentage de réduction (ex. -19 %) et l'économie réalisée. Laissez vide pour retirer la promotion.
+* **Avis clients** : les visiteurs notent les produits de 1 à 5 étoiles. Chaque avis est **vérifié avant publication** : la boutique reçoit un e-mail, puis publie l'avis depuis l'administration (case « publié » ou action « Publier les avis sélectionnés »). La note moyenne s'affiche sur les cartes et la fiche produit. Un champ piège invisible bloque les robots, et un visiteur ne peut laisser qu'un avis par produit.
+* **WhatsApp** : un bouton flottant sur toutes les pages, et un bouton « Commander sur WhatsApp » sur chaque fiche, avec un message déjà rédigé (nom du produit, prix et lien). Numéro réglable avec `BOUTIQUE_WHATSAPP`.
+
 ### 🌍 Mise en production
 
 Le projet est prêt à être hébergé (PythonAnywhere, Render, Railway…) :

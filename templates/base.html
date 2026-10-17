@@ -115,6 +115,13 @@
 {% endif %}
 
 
+<!-- Bouton WhatsApp flottant, présent sur toutes les pages -->
+<a href="{{ lien_whatsapp_general }}" class="whatsapp-flottant" target="_blank" rel="noopener"
+   aria-label="Nous écrire sur WhatsApp">
+    {% include "_icone_whatsapp.html" %}
+    <span class="whatsapp-bulle" aria-hidden="true">Une question ?</span>
+</a>
+
 <main id="contenu">
     {% block contenu %}{% endblock %}
 </main>

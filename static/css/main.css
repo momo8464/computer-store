@@ -2778,3 +2778,528 @@ letter-spacing: -0.3rem;
 .page-erreur .btn {
 margin-top: 1.5rem;
 }
+
+
+/* ===================================
+20. ÉTOILES, PROMOTIONS ET AVIS
+=================================== */
+
+/* Étoiles remplies selon --note (ex. 4.3 -> 86 % en orange) */
+.etoiles {
+--remplissage: calc(var(--note, 0) / 5 * 100%);
+
+display: inline-block;
+
+background: linear-gradient(90deg, var(--orange) var(--remplissage), #d1d5db var(--remplissage));
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
+
+font-size: 1rem;
+letter-spacing: 0.08em;
+line-height: 1;
+white-space: nowrap;
+}
+
+.etoiles-grandes {
+font-size: 1.6rem;
+}
+
+.note-carte,
+.note-fiche {
+display: inline-flex;
+align-items: center;
+gap: 0.4rem;
+
+margin: -0.3rem 0 0.8rem;
+
+color: var(--gris);
+
+font-size: 0.85rem;
+text-decoration: none;
+}
+
+.note-carte:hover,
+.note-fiche:hover {
+color: var(--orange-fonce);
+}
+
+/* Prix barré et réduction */
+.prix {
+display: flex;
+flex-direction: column;
+
+line-height: 1.2;
+}
+
+.prix-barre {
+color: var(--gris);
+
+font-size: 0.82rem;
+font-weight: 400;
+}
+
+.pastille-reduction {
+position: absolute;
+top: 1rem;
+right: 1rem;
+z-index: 1;
+
+padding: 0.35rem 0.7rem;
+
+border-radius: 2rem;
+
+background-color: #dc2626;
+color: var(--blanc);
+
+font-size: 0.8rem;
+font-weight: 800;
+}
+
+.fiche-prix {
+display: flex;
+align-items: baseline;
+flex-wrap: wrap;
+gap: 0.4rem 0.9rem;
+}
+
+.fiche-prix .prix-barre {
+font-size: 1.1rem;
+}
+
+.economie {
+padding: 0.25rem 0.7rem;
+
+border-radius: 2rem;
+
+background-color: #fee2e2;
+color: #b91c1c;
+
+font-size: 0.85rem;
+font-weight: 700;
+}
+
+/* Galerie photos de la fiche produit */
+.fiche-galerie {
+min-width: 0;
+}
+
+.galerie-choix {
+position: absolute;
+
+opacity: 0;
+
+pointer-events: none;
+}
+
+.fiche-image {
+display: grid;
+place-items: center;
+}
+
+.fiche-image .galerie-photo {
+grid-area: 1 / 1;
+
+opacity: 0;
+visibility: hidden;
+transform: scale(0.94);
+
+transition: opacity 0.45s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
+}
+
+.galerie-vignettes {
+display: flex;
+gap: 0.7rem;
+
+margin-top: 1rem;
+
+overflow-x: auto;
+
+padding: 0.3rem;
+}
+
+.galerie-vignette {
+flex-shrink: 0;
+
+width: 4.5rem;
+height: 4.5rem;
+
+display: grid;
+place-items: center;
+
+padding: 0.4rem;
+
+border: 0.15rem solid var(--bordure);
+border-radius: var(--radius-petit);
+
+background-color: var(--blanc);
+
+cursor: pointer;
+
+transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.galerie-vignette:hover {
+transform: translateY(-0.15rem);
+}
+
+.galerie-vignette img {
+max-height: 100%;
+
+object-fit: contain;
+}
+
+/* Boutons de la fiche produit */
+.fiche-infos form + .btn-whatsapp,
+.fiche-infos .rupture + .btn-whatsapp {
+margin-top: 0.8rem;
+}
+
+.btn-whatsapp {
+background-color: #25d366;
+color: #ffffff;
+
+box-shadow: 0 0.5rem 1rem rgba(37, 211, 102, 0.25);
+}
+
+.btn-whatsapp:hover {
+background-color: #1ebe5a;
+
+transform: translateY(-0.2rem);
+}
+
+.icone-whatsapp {
+width: 1.4rem;
+height: 1.4rem;
+
+flex-shrink: 0;
+}
+
+/* Bouton WhatsApp flottant */
+.whatsapp-flottant {
+position: fixed;
+right: 1.5rem;
+bottom: 1.5rem;
+z-index: 1400;
+
+width: 3.6rem;
+height: 3.6rem;
+
+display: grid;
+place-items: center;
+
+border-radius: 50%;
+
+background-color: #25d366;
+color: #ffffff;
+
+box-shadow: 0 0.8rem 1.6rem rgba(37, 211, 102, 0.4);
+}
+
+.whatsapp-flottant .icone-whatsapp {
+width: 1.9rem;
+height: 1.9rem;
+}
+
+.whatsapp-bulle {
+position: absolute;
+right: calc(100% + 0.7rem);
+
+padding: 0.5rem 0.8rem;
+
+border-radius: 0.7rem;
+
+background-color: var(--noir);
+color: var(--blanc);
+
+font-size: 0.85rem;
+font-weight: 700;
+white-space: nowrap;
+
+opacity: 0;
+transform: translateX(0.5rem);
+
+pointer-events: none;
+
+transition: opacity 0.25s, transform 0.25s;
+}
+
+.whatsapp-flottant:hover .whatsapp-bulle,
+.whatsapp-flottant:focus-visible .whatsapp-bulle {
+opacity: 1;
+transform: none;
+}
+
+/* Section avis */
+.avis-grille {
+display: grid;
+grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+align-items: start;
+gap: 2rem;
+}
+
+.avis-resume {
+position: sticky;
+top: 7rem;
+
+padding: 2rem;
+
+border: 0.1rem solid var(--bordure);
+border-radius: var(--radius);
+
+background-color: var(--blanc);
+
+box-shadow: var(--ombre);
+
+text-align: center;
+}
+
+.avis-moyenne {
+font-size: 3.5rem;
+font-weight: 800;
+line-height: 1;
+}
+
+.avis-moyenne span {
+color: var(--gris);
+
+font-size: 1.2rem;
+font-weight: 600;
+}
+
+.avis-vide-titre {
+font-size: 1.8rem;
+}
+
+.avis-total {
+margin: 0.6rem 0 1.4rem;
+
+color: var(--gris);
+
+font-size: 0.9rem;
+}
+
+.avis-repartition {
+display: grid;
+gap: 0.45rem;
+
+list-style: none;
+
+font-size: 0.85rem;
+}
+
+.avis-repartition li {
+display: grid;
+grid-template-columns: 2.4rem 1fr 1.6rem;
+align-items: center;
+gap: 0.6rem;
+}
+
+.barre {
+height: 0.5rem;
+
+overflow: hidden;
+
+border-radius: 1rem;
+
+background-color: var(--fond-secondaire);
+}
+
+.barre span {
+display: block;
+
+width: var(--p);
+height: 100%;
+
+border-radius: 1rem;
+
+background-color: var(--orange);
+}
+
+.avis-colonne {
+display: grid;
+gap: 1.5rem;
+}
+
+.avis-liste {
+display: grid;
+gap: 1rem;
+
+list-style: none;
+}
+
+.avis-carte {
+padding: 1.3rem 1.4rem;
+
+border: 0.1rem solid var(--bordure);
+border-radius: var(--radius);
+
+background-color: var(--blanc);
+}
+
+.avis-entete {
+display: flex;
+align-items: center;
+gap: 0.8rem;
+
+margin-bottom: 0.7rem;
+}
+
+.avis-entete > div {
+display: flex;
+flex-direction: column;
+
+line-height: 1.3;
+}
+
+.avis-entete .etoiles {
+margin-left: auto;
+}
+
+.avis-entete time {
+color: var(--gris);
+
+font-size: 0.8rem;
+}
+
+.avatar-avis {
+width: 2.4rem;
+height: 2.4rem;
+
+display: grid;
+place-items: center;
+flex-shrink: 0;
+
+border-radius: 50%;
+
+background-color: #fff7e6;
+color: var(--orange-fonce);
+
+font-weight: 800;
+}
+
+.avis-carte p {
+color: var(--gris-fonce);
+}
+
+.avis-formulaire {
+padding: 1.8rem;
+
+border: 0.1rem solid var(--bordure);
+border-radius: var(--radius);
+
+background-color: var(--blanc);
+
+box-shadow: var(--ombre);
+}
+
+.avis-formulaire .btn {
+margin-top: 0.4rem;
+}
+
+.avis-note-moderation {
+margin-top: 0.8rem;
+
+color: var(--gris);
+
+font-size: 0.82rem;
+}
+
+.avis-merci {
+color: var(--vert);
+
+font-weight: 700;
+}
+
+/* Saisie de la note : étoiles cliquables, sans JavaScript */
+.choix-etoiles {
+margin-bottom: 1.2rem;
+}
+
+.choix-etoiles legend {
+margin-bottom: 0.4rem;
+
+font-size: 0.95rem;
+font-weight: bold;
+}
+
+/* Les étoiles sont dans l'ordre 5 → 1 dans le HTML : on les retourne à l'affichage */
+.etoiles-saisie {
+display: inline-flex;
+flex-direction: row-reverse;
+gap: 0.2rem;
+}
+
+.etoiles-saisie input {
+position: absolute;
+
+opacity: 0;
+}
+
+.etoiles-saisie label {
+color: #d1d5db;
+
+cursor: pointer;
+
+font-size: 2.1rem;
+line-height: 1;
+
+transition: color 0.15s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* La note choisie (ou survolée) colore aussi les étoiles « précédentes » */
+.etoiles-saisie input:checked ~ label,
+.etoiles-saisie label:hover,
+.etoiles-saisie label:hover ~ label {
+color: var(--orange);
+}
+
+.etoiles-saisie label:hover {
+transform: scale(1.2) rotate(-8deg);
+}
+
+.etoiles-saisie input:focus-visible + label {
+outline: 0.2rem solid var(--orange);
+outline-offset: 0.15rem;
+border-radius: 0.3rem;
+}
+
+.choix-etoiles.erreur .etoiles-saisie label {
+color: #fca5a5;
+}
+
+/* Champ piège anti-robots */
+.champ-piege {
+position: absolute;
+left: -9999px;
+
+width: 1px;
+height: 1px;
+
+overflow: hidden;
+}
+
+@media screen and (max-width: 850px) {
+.avis-grille {
+    grid-template-columns: 1fr;
+}
+
+.avis-resume {
+    position: static;
+}
+}
+
+@media screen and (max-width: 700px) {
+.whatsapp-flottant {
+    right: 1rem;
+    bottom: 1rem;
+
+    width: 3.2rem;
+    height: 3.2rem;
+}
+
+/* Les notifications passent au-dessus du bouton WhatsApp */
+.notifications {
+    bottom: 5rem;
+}
+}

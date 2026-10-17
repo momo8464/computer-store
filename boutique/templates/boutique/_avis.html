@@ -1,0 +1,104 @@
+<!-- =========================
+     AVIS CLIENTS
+========================== -->
+
+<section id="avis" class="section avis-section">
+
+    <div class="section-introduction revele">
+        <p class="section-eyebrow">AVIS CLIENTS</p>
+        <h2>Ils l'ont acheté.</h2>
+    </div>
+
+    <div class="avis-grille">
+
+        <!-- Résumé : moyenne et répartition des notes -->
+        <aside class="avis-resume revele">
+            {% if produit.nb_avis %}
+                <p class="avis-moyenne">{{ produit.note_moyenne|floatformat:1 }}<span>/5</span></p>
+                {% include "boutique/_etoiles.html" with note=produit.note_moyenne classe="etoiles-grandes" %}
+                <p class="avis-total">{{ produit.nb_avis }} avis vérifié{{ produit.nb_avis|pluralize }}</p>
+
+                <ul class="avis-repartition">
+                    {% for note, nombre, pourcent in repartition %}
+                        <li>
+                            <span>{{ note }} ★</span>
+                            <span class="barre" aria-hidden="true"><span style="--p: {{ pourcent }}%"></span></span>
+                            <span>{{ nombre }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="avis-moyenne avis-vide-titre">Aucun avis</p>
+                <p class="avis-total">Soyez le premier à donner votre avis sur ce produit.</p>
+            {% endif %}
+        </aside>
+
+        <div class="avis-colonne">
+
+            <!-- Liste des avis publiés -->
+            {% if avis_publies %}
+                <ul class="avis-liste">
+                    {% for avis in avis_publies %}
+                        <li class="avis-carte revele" style="--i: {{ forloop.counter0|divisibleby:2|yesno:'0,1' }}">
+                            <div class="avis-entete">
+                                <span class="avatar-avis" aria-hidden="true">{{ avis.nom|first|upper }}</span>
+                                <div>
+                                    <strong>{{ avis.nom }}</strong>
+                                    <time datetime="{{ avis.cree_le|date:'c' }}">{{ avis.cree_le|date:"j F Y" }}</time>
+                                </div>
+                                {% include "boutique/_etoiles.html" with note=avis.note %}
+                            </div>
+                            <p>{{ avis.commentaire|linebreaksbr }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <!-- Formulaire -->
+            <div class="avis-formulaire revele">
+                {% if deja_note %}
+                    <p class="avis-merci">✓ Merci, votre avis a bien été reçu. Il sera publié après vérification.</p>
+                {% else %}
+                    <form method="post" action="#avis">
+                        {% csrf_token %}
+
+                        <fieldset class="choix-etoiles {% if form_avis.note.errors %}erreur{% endif %}">
+                            <legend>{{ form_avis.note.label }}</legend>
+                            {# Étoiles de 5 à 1 : affichées à l'envers pour que le survol colore les étoiles « précédentes » #}
+                            <div class="etoiles-saisie">
+                                {% for choix in form_avis.note %}
+                                    {{ choix.tag }}
+                                    <label for="{{ choix.id_for_label }}" title="{{ choix.data.value }} sur 5">
+                                        <span aria-hidden="true">★</span>
+                                        <span class="visuellement-cache">{{ choix.data.value }} étoile{{ choix.data.value|pluralize }} sur 5</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            {% for erreur in form_avis.note.errors %}
+                                <small class="message-erreur">{{ erreur }}</small>
+                            {% endfor %}
+                        </fieldset>
+
+                        {% include "boutique/_champ.html" with champ=form_avis.nom %}
+                        {% include "boutique/_champ.html" with champ=form_avis.commentaire %}
+
+                        {# Champ piège : caché aux visiteurs, rempli seulement par les robots #}
+                        <div class="champ-piege" aria-hidden="true">
+                            <label for="{{ form_avis.site_web.id_for_label }}">Ne pas remplir</label>
+                            {{ form_avis.site_web }}
+                        </div>
+
+                        <button type="submit" class="btn btn-principal">
+                            Publier mon avis
+                            <span class="fleche" aria-hidden="true">→</span>
+                        </button>
+                        <p class="avis-note-moderation">Les avis sont vérifiés avant publication.</p>
+                    </form>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

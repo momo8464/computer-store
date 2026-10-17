@@ -20,19 +20,64 @@
 
     <section class="fiche-produit">
 
-        <div class="fiche-image">
-            <span class="anneau" aria-hidden="true"></span>
-            {% if produit.badge %}
-                <span class="badge-produit {% if produit.badge == 'promo' %}promotion{% endif %}">
-                    {{ produit.get_badge_display }}
-                </span>
+        <div class="fiche-galerie">
+
+            {% if galerie|length > 1 %}
+                {% comment %}
+                    Galerie 100 % CSS : chaque vignette est l'étiquette d'un bouton radio caché.
+                    La photo dont le bouton est coché s'affiche (règles générées ci-dessous).
+                {% endcomment %}
+                <style>
+                    {% for image, legende in galerie %}
+                        #photo-{{ forloop.counter }}:checked ~ .fiche-image .galerie-photo-{{ forloop.counter }},
+                    {% endfor %}
+                    .galerie-photo-active { opacity: 1; transform: none; visibility: visible; }
+                    {% for image, legende in galerie %}
+                        #photo-{{ forloop.counter }}:checked ~ .galerie-vignettes label[for="photo-{{ forloop.counter }}"],
+                    {% endfor %}
+                    .vignette-active { border-color: var(--orange); box-shadow: 0 0 0 0.2rem rgba(245, 166, 35, 0.25); }
+                    {% for image, legende in galerie %}
+                        #photo-{{ forloop.counter }}:focus-visible ~ .galerie-vignettes label[for="photo-{{ forloop.counter }}"],
+                    {% endfor %}
+                    .vignette-focus { outline: 0.2rem solid var(--orange); outline-offset: 0.2rem; }
+                </style>
+                {% for image, legende in galerie %}
+                    <input type="radio" name="photo" id="photo-{{ forloop.counter }}" class="galerie-choix"
+                           {% if forloop.first %}checked{% endif %}>
+                {% endfor %}
             {% endif %}
-            <img
-                src="{{ produit.image.url }}"
-                alt="{{ produit.nom }}"
-                class="flotte"
-                style="view-transition-name: produit-{{ produit.id }}"
-            >
+
+            <div class="fiche-image">
+                <span class="anneau" aria-hidden="true"></span>
+                {% if produit.badge %}
+                    <span class="badge-produit {% if produit.badge == 'promo' %}promotion{% endif %}">
+                        {{ produit.get_badge_display }}
+                    </span>
+                {% endif %}
+                {% if produit.en_promo %}
+                    <span class="pastille-reduction">-{{ produit.reduction_pourcent }} %</span>
+                {% endif %}
+                {% for image, legende in galerie %}
+                    <img
+                        src="{{ image.url }}"
+                        alt="{{ legende }}"
+                        class="galerie-photo galerie-photo-{{ forloop.counter }} {% if galerie|length == 1 %}galerie-photo-active flotte{% endif %}"
+                        {% if forloop.first %}style="view-transition-name: produit-{{ produit.id }}"{% else %}loading="lazy"{% endif %}
+                    >
+                {% endfor %}
+            </div>
+
+            {% if galerie|length > 1 %}
+                <div class="galerie-vignettes" aria-label="Choisir une photo">
+                    {% for image, legende in galerie %}
+                        <label for="photo-{{ forloop.counter }}" class="galerie-vignette" style="--i: {{ forloop.counter0 }}">
+                            <img src="{{ image.url }}" alt="" loading="lazy">
+                            <span class="visuellement-cache">Photo {{ forloop.counter }} : {{ legende }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
         </div>
 
         <div class="fiche-infos">
@@ -41,7 +86,20 @@
 
             <h1 class="entree" style="--d: 2">{{ produit.nom }}</h1>
 
-            <p class="fiche-prix entree" style="--d: 3">{{ produit.prix|fcfa }}</p>
+            {% if produit.nb_avis %}
+                <a href="#avis" class="note-fiche entree" style="--d: 3">
+                    {% include "boutique/_etoiles.html" with note=produit.note_moyenne %}
+                    <span>{{ produit.note_moyenne|floatformat:1 }} · {{ produit.nb_avis }} avis</span>
+                </a>
+            {% endif %}
+
+            <div class="fiche-prix entree" style="--d: 3">
+                <span class="prix-actuel">{{ produit.prix|fcfa }}</span>
+                {% if produit.en_promo %}
+                    <s class="prix-barre"><span class="visuellement-cache">Au lieu de </span>{{ produit.prix_avant|fcfa }}</s>
+                    <span class="economie">Vous économisez {{ produit.economie|fcfa }}</span>
+                {% endif %}
+            </div>
 
             <p class="fiche-description entree" style="--d: 4">{{ produit.description|linebreaksbr }}</p>
 
@@ -71,11 +129,18 @@
                 {% else %}
                     <p class="rupture">Ce produit n'est plus disponible pour le moment.</p>
                 {% endif %}
+
+                <a href="{{ lien_whatsapp }}" class="btn btn-whatsapp btn-large" target="_blank" rel="noopener">
+                    {% include "_icone_whatsapp.html" %}
+                    {% if produit.en_stock %}Commander sur WhatsApp{% else %}Être prévenu sur WhatsApp{% endif %}
+                </a>
             </div>
 
         </div>
 
     </section>
+
+    {% include "boutique/_avis.html" %}
 
     {% if similaires %}
         <section class="produits section">

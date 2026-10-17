@@ -179,6 +179,9 @@ EMAIL_BACKEND = (
 )
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Computer Store <no-reply@computerstore.local>')
 
+# Numéro WhatsApp de la boutique, au format international sans « + » ni espaces
+BOUTIQUE_WHATSAPP = os.environ.get('BOUTIQUE_WHATSAPP', '2250584643499')
+
 # Adresse publique du site, utilisée pour les liens dans les e-mails
 SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')
 

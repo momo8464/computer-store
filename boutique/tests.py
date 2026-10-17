@@ -7,7 +7,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from . import paiement
-from .models import Categorie, Commande, Produit
+from django.core.exceptions import ValidationError
+
+from .models import Avis, Categorie, Commande, PhotoProduit, Produit
 
 # GIF 1×1 pour l'image obligatoire des produits
 GIF = (
@@ -191,3 +193,124 @@ class ParcoursCommandeTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("confirmée", mail.outbox[0].subject)
         self.assertEqual(mail.outbox[0].to, ["awa@example.com"])
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    BOUTIQUE_EMAILS_ALERTE=["boutique@example.com"],
+    BOUTIQUE_WHATSAPP="2250102030405",
+    MEDIA_ROOT="media_tests",
+)
+class NouvellesFonctionsTests(TestCase):
+    def setUp(self):
+        categorie = Categorie.objects.create(nom="Gaming")
+        self.produit = Produit.objects.create(
+            nom="Clavier test",
+            categorie=categorie,
+            description="Un clavier.",
+            prix=13000,
+            prix_avant=16000,
+            image=SimpleUploadedFile("clavier.gif", GIF, content_type="image/gif"),
+        )
+        self.url = self.produit.get_absolute_url()
+
+    def tearDown(self):
+        for photo in self.produit.photos.all():
+            photo.image.delete(save=False)
+        self.produit.image.delete(save=False)
+
+    def deposer_avis(self, **donnees):
+        valeurs = {"note": 4, "nom": "Awa", "commentaire": "Très bon clavier.", "site_web": ""}
+        valeurs.update(donnees)
+        return self.client.post(self.url, valeurs)
+
+    # --- Prix barrés ---
+
+    def test_promotion_calculee_et_affichee(self):
+        self.assertTrue(self.produit.en_promo)
+        self.assertEqual(self.produit.reduction_pourcent, 19)
+        self.assertEqual(self.produit.economie, 3000)
+
+        page = self.client.get(self.url).content.decode()
+        self.assertIn("-19 %", page)
+        self.assertIn("16 000 FCFA</s>", page)
+        self.assertIn("Vous économisez 3 000 FCFA", page)
+
+    def test_ancien_prix_doit_etre_plus_eleve(self):
+        self.produit.prix_avant = 12000
+        with self.assertRaises(ValidationError):
+            self.produit.full_clean()
+
+    def test_sans_ancien_prix_pas_de_promotion(self):
+        self.produit.prix_avant = None
+        self.assertFalse(self.produit.en_promo)
+        self.assertEqual(self.produit.reduction_pourcent, 0)
+
+    # --- Galerie photos ---
+
+    def test_galerie_affiche_toutes_les_photos(self):
+        PhotoProduit.objects.create(
+            produit=self.produit, legende="Vue de dessus",
+            image=SimpleUploadedFile("dessus.gif", GIF, content_type="image/gif"),
+        )
+        photo = self.produit.photos.get()
+        self.assertTrue(photo.image.name.endswith(".webp"))
+
+        page = self.client.get(self.url).content.decode()
+        self.assertIn('id="photo-2"', page)
+        self.assertIn('alt="Vue de dessus"', page)
+        self.assertIn("galerie-vignettes", page)
+
+    def test_une_seule_photo_sans_vignettes(self):
+        page = self.client.get(self.url).content.decode()
+        self.assertNotIn('class="galerie-vignettes"', page)
+
+    # --- Avis clients ---
+
+    def test_avis_en_attente_de_moderation(self):
+        reponse = self.deposer_avis()
+
+        self.assertRedirects(reponse, self.url + "#avis", fetch_redirect_response=False)
+        avis = Avis.objects.get()
+        self.assertFalse(avis.approuve)
+        # Pas encore visible sur le site, mais la boutique est prévenue
+        self.assertNotIn("Très bon clavier.", self.client.get(self.url).content.decode())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("4/5", mail.outbox[0].subject)
+
+    def test_avis_publie_compte_dans_la_moyenne(self):
+        Avis.objects.create(produit=self.produit, nom="A", note=5, commentaire="Top", approuve=True)
+        Avis.objects.create(produit=self.produit, nom="B", note=4, commentaire="Bien", approuve=True)
+        Avis.objects.create(produit=self.produit, nom="C", note=1, commentaire="Spam", approuve=False)
+
+        page = self.client.get(self.url).content.decode()
+        self.assertIn("4,5", page)
+        self.assertIn("2 avis", page)
+        self.assertNotIn("Spam", page)
+        accueil = self.client.get(reverse("boutique:accueil")).content.decode()
+        self.assertIn("4,5 (2 avis)", accueil)
+
+    def test_un_seul_avis_par_visiteur(self):
+        self.deposer_avis()
+        self.deposer_avis(commentaire="Deuxième avis")
+        self.assertEqual(Avis.objects.count(), 1)
+
+    def test_robot_piege_par_le_champ_cache(self):
+        self.deposer_avis(site_web="http://spam.example")
+        self.assertEqual(Avis.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_avis_sans_note_refuse(self):
+        reponse = self.deposer_avis(note="")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(Avis.objects.count(), 0)
+
+    # --- WhatsApp ---
+
+    def test_liens_whatsapp(self):
+        page = self.client.get(self.url).content.decode()
+        self.assertIn("https://wa.me/2250102030405?text=", page)
+        # Message du produit : nom, prix et lien vers la fiche
+        self.assertIn("Clavier%20test", page)
+        self.assertIn("13%C2%A0000%C2%A0FCFA", page)
+        self.assertIn("whatsapp-flottant", page)

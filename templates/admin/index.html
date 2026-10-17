@@ -94,8 +94,28 @@
                 {% endif %}
             </section>
 
-            <!-- STOCK FAIBLE -->
+            <!-- AVIS À PUBLIER -->
             <section class="module bloc-tableau" style="--i: 6">
+                <h2>Avis à publier ({{ tdb.nb_avis_a_publier }})</h2>
+                {% if tdb.avis_a_publier %}
+                    <ul class="liste-tableau">
+                        {% for avis in tdb.avis_a_publier %}
+                            <li>
+                                <a href="{% url 'admin:boutique_avis_change' avis.pk %}">
+                                    <strong>{{ avis.nom }} · {{ avis.produit.nom }}</strong>
+                                    <span class="pastille pastille-nouvelle">{{ avis.note }}/5</span>
+                                    <span>{{ avis.commentaire|truncatechars:60 }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="vide-admin">Aucun avis en attente. ⭐</p>
+                {% endif %}
+            </section>
+
+            <!-- STOCK FAIBLE -->
+            <section class="module bloc-tableau" style="--i: 7">
                 <h2>Stock faible (≤ {{ tdb.seuil_stock }})</h2>
                 {% if tdb.stock_faible %}
                     <ul class="liste-tableau">

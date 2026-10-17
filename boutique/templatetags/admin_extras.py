@@ -1,7 +1,7 @@
 from django import template
 from django.db.models import Sum
 
-from boutique.models import Commande, MessageContact, Produit
+from boutique.models import Avis, Commande, MessageContact, Produit
 
 register = template.Library()
 
@@ -25,4 +25,6 @@ def tableau_de_bord():
         "dernieres_commandes": Commande.objects.all()[:5],
         "derniers_messages": MessageContact.objects.filter(lu=False)[:4],
         "seuil_stock": SEUIL_STOCK_FAIBLE,
+        "avis_a_publier": Avis.objects.filter(approuve=False).select_related("produit")[:4],
+        "nb_avis_a_publier": Avis.objects.filter(approuve=False).count(),
     }

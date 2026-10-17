@@ -67,3 +67,16 @@ def notifier_changement_statut(commande):
         "statut_commande",
         {"commande": commande},
     )
+
+
+def notifier_nouvel_avis(avis):
+    contexte = {
+        "avis": avis,
+        "lien_admin": settings.SITE_URL + reverse("admin:boutique_avis_change", args=[avis.pk]),
+    }
+    _envoyer(
+        f"⭐ Nouvel avis {avis.note}/5 sur « {avis.produit.nom} » à publier",
+        settings.BOUTIQUE_EMAILS_ALERTE,
+        "nouvel_avis",
+        contexte,
+    )

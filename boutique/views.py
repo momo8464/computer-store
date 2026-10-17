@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -9,13 +9,24 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from . import paiement
-from .forms import ChoixPaiementForm, CommandeForm, ContactForm
+from .forms import AvisForm, ChoixPaiementForm, CommandeForm, ContactForm
 from .models import Categorie, Commande, LigneCommande, Produit
+from .notifications import notifier_nouvel_avis
 from .panier import Panier
+from .whatsapp import lien_whatsapp_produit
+
+
+def _avec_notes(produits):
+    """Ajoute la note moyenne et le nombre d'avis publiés à chaque produit."""
+    publies = Q(avis__approuve=True)
+    return produits.annotate(
+        note_moyenne=Avg("avis__note", filter=publies),
+        nb_avis=Count("avis", filter=publies),
+    )
 
 
 def _produits_filtres(request):
-    produits = Produit.objects.filter(actif=True).select_related("categorie")
+    produits = _avec_notes(Produit.objects.filter(actif=True).select_related("categorie"))
     categorie = request.GET.get("categorie", "")
     recherche = request.GET.get("q", "").strip()
     if categorie:
@@ -64,17 +75,61 @@ def accueil(request):
 
 def produit_detail(request, slug):
     produit = get_object_or_404(
-        Produit.objects.select_related("categorie"), slug=slug, actif=True
+        _avec_notes(Produit.objects.select_related("categorie").prefetch_related("photos")),
+        slug=slug,
+        actif=True,
     )
+    deja_note = produit.pk in request.session.get("avis_deposes", [])
+
+    if request.method == "POST":
+        form = AvisForm(request.POST)
+        if deja_note:
+            messages.info(request, "Vous avez déjà donné votre avis sur ce produit, merci !")
+            return redirect(produit.get_absolute_url() + "#avis")
+        if form.is_valid():
+            # Champ piège invisible : seuls les robots le remplissent
+            if not form.cleaned_data.get("site_web"):
+                avis = form.save(commit=False)
+                avis.produit = produit
+                avis.save()
+                request.session["avis_deposes"] = request.session.get("avis_deposes", []) + [produit.pk]
+                notifier_nouvel_avis(avis)
+            messages.success(
+                request, "Merci pour votre avis ! Il sera publié après une rapide vérification."
+            )
+            return redirect(produit.get_absolute_url() + "#avis")
+        messages.error(request, "Votre avis est incomplet : vérifiez la note et le commentaire.")
+    else:
+        form = AvisForm()
+
+    avis_publies = produit.avis.filter(approuve=True)
+    repartition = {n: 0 for n in range(5, 0, -1)}
+    for note in avis_publies.values_list("note", flat=True):
+        repartition[note] += 1
+
     similaires = (
-        Produit.objects.filter(actif=True, categorie=produit.categorie)
+        _avec_notes(Produit.objects.filter(actif=True, categorie=produit.categorie))
         .exclude(pk=produit.pk)
         .select_related("categorie")[:3]
     )
     return render(
         request,
         "boutique/produit_detail.html",
-        {"produit": produit, "similaires": similaires},
+        {
+            "produit": produit,
+            # Photo principale puis photos de la galerie : [(image, légende), ...]
+            "galerie": [(produit.image, produit.nom)]
+            + [(photo.image, photo.legende or produit.nom) for photo in produit.photos.all()],
+            "avis_publies": avis_publies,
+            "repartition": [
+                (note, nombre, round(nombre * 100 / produit.nb_avis) if produit.nb_avis else 0)
+                for note, nombre in repartition.items()
+            ],
+            "form_avis": form,
+            "deja_note": deja_note,
+            "similaires": similaires,
+            "lien_whatsapp": lien_whatsapp_produit(request, produit),
+        },
     )
 
 

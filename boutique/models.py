@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -40,7 +42,11 @@ class Produit(models.Model):
     )
     description = models.TextField()
     prix = models.PositiveIntegerField(help_text="Prix en FCFA")
-    image = models.ImageField(upload_to="produits/")
+    prix_avant = models.PositiveIntegerField(
+        "ancien prix", null=True, blank=True,
+        help_text="Prix avant réduction, affiché barré. Laisser vide s'il n'y a pas de promotion.",
+    )
+    image = models.ImageField("photo principale", upload_to="produits/")
     badge = models.CharField(max_length=10, choices=BADGES, blank=True)
     stock = models.PositiveIntegerField(default=10)
     actif = models.BooleanField(default=True)
@@ -65,12 +71,79 @@ class Produit(models.Model):
             optimiser_champ_image(self.image)
         super().save(*args, **kwargs)
 
+    def clean(self):
+        if self.prix_avant is not None and self.prix is not None and self.prix_avant <= self.prix:
+            raise ValidationError({"prix_avant": "L'ancien prix doit être plus élevé que le prix actuel."})
+
     def get_absolute_url(self):
         return reverse("boutique:produit", args=[self.slug])
 
     @property
     def en_stock(self):
         return self.stock > 0
+
+    @property
+    def en_promo(self):
+        return bool(self.prix_avant) and self.prix_avant > self.prix
+
+    @property
+    def reduction_pourcent(self):
+        """Ex. 13 000 au lieu de 16 000 -> 19 (%)."""
+        if not self.en_promo:
+            return 0
+        return round(100 - self.prix * 100 / self.prix_avant)
+
+    @property
+    def economie(self):
+        return self.prix_avant - self.prix if self.en_promo else 0
+
+
+class PhotoProduit(models.Model):
+    """Photos supplémentaires affichées dans la galerie de la fiche produit."""
+
+    produit = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name="photos")
+    image = models.ImageField(upload_to="produits/galerie/")
+    legende = models.CharField(
+        "description de la photo", max_length=120, blank=True,
+        help_text="Ex. « Vue de profil ». Lue par les lecteurs d'écran.",
+    )
+    ordre = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "pk"]
+        verbose_name = "photo"
+
+    def __str__(self):
+        return self.legende or f"Photo de {self.produit}"
+
+    def save(self, *args, **kwargs):
+        if self.image and not self.image._committed:
+            optimiser_champ_image(self.image)
+        super().save(*args, **kwargs)
+
+
+class Avis(models.Model):
+    NOTES = [(n, "★" * n) for n in range(5, 0, -1)]
+
+    produit = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name="avis")
+    nom = models.CharField("prénom ou pseudo", max_length=60)
+    note = models.PositiveSmallIntegerField(
+        choices=NOTES, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    commentaire = models.TextField(max_length=1000)
+    approuve = models.BooleanField(
+        "publié", default=False,
+        help_text="Un avis n'apparaît sur le site qu'une fois publié par l'administrateur.",
+    )
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "avis client"
+        verbose_name_plural = "avis clients"
+
+    def __str__(self):
+        return f"{self.nom} — {self.note}/5 sur {self.produit}"
 
 
 class MessageContact(models.Model):
