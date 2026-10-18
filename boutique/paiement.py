@@ -168,7 +168,8 @@ def _deduire_stock(commande):
             restant = Produit.objects.filter(pk=ligne.produit_id).values_list("stock", flat=True).first()
             if restant is not None and restant < ligne.quantite:
                 # Possible si le stock a baissé pendant que le client payait : à traiter à la main
-                logger.warning(
+                # ERROR (et non WARNING) : l'administrateur doit être prévenu par e-mail
+                logger.error(
                     "Stock insuffisant pour la commande %s : %s × « %s » vendus, %s en stock",
                     commande.pk, ligne.quantite, ligne.nom_produit, restant,
                 )

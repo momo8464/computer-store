@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+from email.utils import parseaddr
 from pathlib import Path
 
 import dj_database_url
@@ -248,11 +249,43 @@ BOUTIQUE_EMAILS_ALERTE = [
     if adresse.strip()
 ]
 
+# ===================================
+# ALERTES EN CAS D'ERREUR GRAVE
+# En production, chaque erreur 500 (page plantée) et chaque problème de paiement
+# (double paiement, montant incorrect…) est envoyé par e-mail à ces adresses.
+# Format : « Nom <adresse>, Nom <adresse> » ou simplement des adresses.
+# ===================================
+# Django 5.2 attend des couples (nom, adresse) : « Koné Mohamed <x@y.com> » -> ("Koné Mohamed", "x@y.com")
+ADMINS = [
+    parseaddr(adresse.strip())
+    for adresse in os.environ.get('DJANGO_ADMINS', 'Koné Mohamed <konemhd2003@gmail.com>').split(',')
+    if adresse.strip()
+]
+# Expéditeur et préfixe du sujet des e-mails d'alerte
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_SUBJECT_PREFIX = '[Computer Store] '
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'handlers': {'console': {'class': 'logging.StreamHandler'}},
-    'loggers': {'boutique': {'handlers': ['console'], 'level': 'INFO'}},
+    'filters': {
+        # Pas d'e-mails d'alerte pendant le développement (DEBUG=1)
+        'seulement_en_production': {'()': 'django.utils.log.RequireDebugFalse'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+        'email_admins': {
+            'level': 'ERROR',
+            'filters': ['seulement_en_production'],
+            'class': 'django.utils.log.AdminEmailHandler',
+        },
+    },
+    'loggers': {
+        # Pages qui plantent (erreur 500) : journal + e-mail
+        'django.request': {'handlers': ['console', 'email_admins'], 'level': 'ERROR', 'propagate': False},
+        # Problèmes de la boutique (paiement, stock…) : journal, et e-mail pour les erreurs
+        'boutique': {'handlers': ['console', 'email_admins'], 'level': 'INFO'},
+    },
 }
 
 # Images des produits envoyées depuis l'administration

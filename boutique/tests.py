@@ -704,3 +704,47 @@ class AccessibiliteTests(TestCase):
         self.assertIn("galerie-photo-active", page)
         css = (Path(settings.BASE_DIR) / "static" / "css" / "main.css").read_text(encoding="utf-8")
         self.assertIn(".fiche-image .galerie-photo-active {\nopacity: 1;", css)
+
+
+@override_settings(
+    ADMINS=[("Patron", "patron@example.com")],
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    MEDIA_ROOT="media_tests",
+)
+class AlertesErreursTests(TestCase):
+    """En production, les erreurs graves sont envoyées par e-mail aux ADMINS."""
+
+    def setUp(self):
+        cache.clear()
+
+    def test_page_qui_plante_envoie_un_e_mail(self):
+        self.client.raise_request_exception = False
+        with mock.patch("boutique.views._produits_filtres", side_effect=RuntimeError("panne simulée")):
+            reponse = self.client.get(reverse("boutique:accueil"))
+
+        self.assertEqual(reponse.status_code, 500)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["patron@example.com"])
+        self.assertTrue(mail.outbox[0].subject.startswith("[Computer Store] "))
+        self.assertIn("panne simulée", mail.outbox[0].body)
+
+    def test_probleme_de_paiement_envoie_un_e_mail(self):
+        commande = commande_avec_essai(
+            total=10000, mode_paiement=Commande.MODE_ORANGE,
+            statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-ALERTE",
+        )
+        # Pas d'assertLogs ici : il intercepterait le message avant l'envoi de l'e-mail
+        paiement.appliquer_statut(commande.transaction_id, Commande.PAIEMENT_PAYE, "OMCIV2", "50", "XOF")
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Paiement refusé", mail.outbox[0].subject)
+
+    @override_settings(DEBUG=True)
+    def test_pas_d_alerte_pendant_le_developpement(self):
+        commande = commande_avec_essai(
+            total=10000, mode_paiement=Commande.MODE_ORANGE,
+            statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-DEV",
+        )
+        paiement.appliquer_statut(commande.transaction_id, Commande.PAIEMENT_PAYE, "OMCIV2", "50", "XOF")
+
+        self.assertEqual(len(mail.outbox), 0)
