@@ -1,16 +1,19 @@
+from pathlib import Path
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib.sessions.models import Session
 from django.core import mail
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from . import paiement
-from django.core.exceptions import ValidationError
-
-from .models import Avis, Categorie, Commande, MessageContact, PhotoProduit, Produit
+from .limites import adresse_ip
+from .models import Avis, Categorie, Commande, MessageContact, PhotoProduit, Produit, TransactionPaiement
 
 # GIF 1×1 pour l'image obligatoire des produits
 GIF = (
@@ -24,6 +27,15 @@ CLIENT = {
     "email": "awa@example.com",
     "adresse": "Cocody, Abidjan",
 }
+
+
+def commande_avec_essai(**champs):
+    """Crée une commande et son essai de paiement (transaction_id), comme le fait le site."""
+    commande = Commande.objects.create(**CLIENT, **champs)
+    TransactionPaiement.objects.create(
+        commande=commande, reference=champs["transaction_id"], mode_paiement=commande.mode_paiement
+    )
+    return commande
 
 
 @override_settings(
@@ -135,8 +147,8 @@ class ParcoursCommandeTests(TestCase):
 
     @override_settings(CINETPAY_API_KEY="cle", CINETPAY_SITE_ID="123")
     def test_notification_cinetpay_reverifie_le_statut(self):
-        commande = Commande.objects.create(
-            **CLIENT, total=10000, mode_paiement=Commande.MODE_ORANGE,
+        commande = commande_avec_essai(
+            total=10000, mode_paiement=Commande.MODE_ORANGE,
             statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS1-TEST",
         )
         url = reverse("boutique:paiement_notification")
@@ -155,7 +167,7 @@ class ParcoursCommandeTests(TestCase):
 
     @override_settings(CINETPAY_API_KEY="cle", CINETPAY_SITE_ID="123")
     def test_simulation_desactivee_avec_cles_cinetpay(self):
-        commande = Commande.objects.create(**CLIENT, total=10000, transaction_id="CS2-TEST")
+        commande = commande_avec_essai(total=10000, transaction_id="CS2-TEST")
         reponse = self.client.get(reverse("boutique:paiement_simulation", args=[commande.transaction_id]))
         self.assertEqual(reponse.status_code, 404)
 
@@ -190,7 +202,11 @@ class ParcoursCommandeTests(TestCase):
 
         self.client.post(
             reverse("admin:boutique_commande_change", args=[commande.pk]),
-            {**CLIENT, "statut": "confirmee", "lignes-TOTAL_FORMS": 0, "lignes-INITIAL_FORMS": 0},
+            {
+                **CLIENT, "statut": "confirmee",
+                "lignes-TOTAL_FORMS": 0, "lignes-INITIAL_FORMS": 0,
+                "transactions-TOTAL_FORMS": 0, "transactions-INITIAL_FORMS": 0,
+            },
         )
 
         commande.refresh_from_db()
@@ -352,8 +368,8 @@ class SecuriteTests(TestCase):
     # --- 1. Mode test bloqué sur le vrai site ---
 
     def test_page_de_paiement_simulee_inaccessible(self):
-        commande = Commande.objects.create(
-            **CLIENT, total=10000, mode_paiement=Commande.MODE_ORANGE,
+        commande = commande_avec_essai(
+            total=10000, mode_paiement=Commande.MODE_ORANGE,
             statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-PIRATE",
         )
         url = reverse("boutique:paiement_simulation", args=[commande.transaction_id])
@@ -428,8 +444,8 @@ class SecuriteTests(TestCase):
     # --- 4. Montant payé vérifié ---
 
     def test_paiement_d_un_mauvais_montant_refuse(self):
-        commande = Commande.objects.create(
-            **CLIENT, total=10000, mode_paiement=Commande.MODE_ORANGE,
+        commande = commande_avec_essai(
+            total=10000, mode_paiement=Commande.MODE_ORANGE,
             statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-MONTANT",
         )
         with self.assertLogs("boutique.paiement", level="ERROR"):
@@ -440,8 +456,8 @@ class SecuriteTests(TestCase):
         self.assertEqual(self.produit.stock, 5)
 
     def test_paiement_dans_une_autre_devise_refuse(self):
-        Commande.objects.create(
-            **CLIENT, total=10000, mode_paiement=Commande.MODE_WAVE,
+        commande_avec_essai(
+            total=10000, mode_paiement=Commande.MODE_WAVE,
             statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-DEVISE",
         )
         with self.assertLogs("boutique.paiement", level="ERROR"):
@@ -449,9 +465,242 @@ class SecuriteTests(TestCase):
         self.assertFalse(commande.est_payee)
 
     def test_paiement_du_bon_montant_accepte(self):
-        Commande.objects.create(
-            **CLIENT, total=10000, mode_paiement=Commande.MODE_MTN,
+        commande_avec_essai(
+            total=10000, mode_paiement=Commande.MODE_MTN,
             statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-BON",
         )
         commande = paiement.appliquer_statut("CS9-BON", Commande.PAIEMENT_PAYE, "MOMOCI", "10000.00", "XOF")
         self.assertTrue(commande.est_payee)
+
+
+@override_settings(
+    CINETPAY_API_KEY="",
+    CINETPAY_SITE_ID="",
+    PAIEMENT_MODE_TEST=True,
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    BOUTIQUE_EMAILS_ALERTE=["boutique@example.com"],
+    MEDIA_ROOT="media_tests",
+)
+class CorrectionsRevueTests(TestCase):
+    """Un test par problème trouvé lors de la revue de code."""
+
+    def setUp(self):
+        cache.clear()
+        categorie = Categorie.objects.create(nom="Gaming")
+        self.produit = Produit.objects.create(
+            nom="Casque test",
+            categorie=categorie,
+            description="Un casque.",
+            prix=10000,
+            stock=5,
+            image=SimpleUploadedFile("casque.gif", GIF, content_type="image/gif"),
+        )
+
+    def tearDown(self):
+        self.produit.image.delete(save=False)
+        cache.clear()
+
+    def commander(self, mode, quantite=1):
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        if quantite > 1:
+            self.client.post(reverse("boutique:panier_modifier", args=[self.produit.pk]), {"quantite": quantite})
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(reverse("boutique:panier"), {**CLIENT, "mode_paiement": mode})
+
+    # 1. Un paiement tardif d'un ancien essai retrouve sa commande
+    def test_paiement_tardif_d_un_ancien_essai_accepte(self):
+        self.commander(Commande.MODE_ORANGE)
+        commande = Commande.objects.get()
+        premier_essai = commande.transaction_id
+        # Le client réessaie avec Wave : nouvelle référence
+        self.client.post(reverse("boutique:commande_payer"), {"mode_paiement": "wave"})
+        commande.refresh_from_db()
+        self.assertNotEqual(commande.transaction_id, premier_essai)
+        self.assertEqual(commande.transactions.count(), 2)
+
+        # Orange Money confirme finalement le PREMIER paiement
+        with self.captureOnCommitCallbacks(execute=True):
+            paiement.appliquer_statut(premier_essai, Commande.PAIEMENT_PAYE, "OMCIV2", "10000", "XOF")
+
+        commande.refresh_from_db()
+        self.assertTrue(commande.est_payee)
+        self.assertEqual(commande.transaction_id, premier_essai)
+
+    def test_echec_d_un_ancien_essai_n_ecrase_pas_l_essai_en_cours(self):
+        self.commander(Commande.MODE_ORANGE)
+        commande = Commande.objects.get()
+        premier_essai = commande.transaction_id
+        self.client.post(reverse("boutique:commande_payer"), {"mode_paiement": "wave"})
+
+        paiement.appliquer_statut(premier_essai, Commande.PAIEMENT_ECHOUE)
+
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut_paiement, Commande.PAIEMENT_EN_ATTENTE)
+
+    def test_double_paiement_signale(self):
+        self.commander(Commande.MODE_ORANGE)
+        commande = Commande.objects.get()
+        premier_essai = commande.transaction_id
+        self.client.post(reverse("boutique:commande_payer"), {"mode_paiement": "wave"})
+        commande.refresh_from_db()
+        paiement.appliquer_statut(commande.transaction_id, Commande.PAIEMENT_PAYE, "WAVECI", "10000", "XOF")
+
+        with self.assertLogs("boutique.paiement", level="ERROR") as journal:
+            paiement.appliquer_statut(premier_essai, Commande.PAIEMENT_PAYE, "OMCIV2", "10000", "XOF")
+        self.assertIn("Double paiement", journal.output[0])
+
+    # 2. Une commande validée à la livraison ne repasse pas « en attente »
+    def test_commande_a_la_livraison_ne_peut_pas_repasser_en_attente(self):
+        self.commander(Commande.MODE_LIVRAISON)
+        mail.outbox.clear()
+
+        reponse = self.client.post(reverse("boutique:commande_payer"), {"mode_paiement": "orange"})
+
+        self.assertRedirects(reponse, reverse("boutique:commande_confirmee"))
+        commande = Commande.objects.get()
+        self.assertEqual(commande.statut_paiement, Commande.PAIEMENT_A_LA_LIVRAISON)
+        self.assertFalse(commande.transactions.exists())
+        self.assertEqual(len(mail.outbox), 0)
+
+    # 3. Le stock est revérifié au moment de commander
+    def test_stock_epuise_entre_temps_pas_de_survente(self):
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        self.client.post(reverse("boutique:panier_modifier", args=[self.produit.pk]), {"quantite": 3})
+        # Pendant ce temps, un autre client achète : il n'en reste qu'un
+        Produit.objects.filter(pk=self.produit.pk).update(stock=1)
+
+        reponse = self.client.post(reverse("boutique:panier"), {**CLIENT, "mode_paiement": "livraison"})
+
+        self.assertRedirects(reponse, reverse("boutique:panier"))
+        self.assertFalse(Commande.objects.exists())
+        self.assertEqual(self.client.session["panier"], {str(self.produit.pk): 1})
+
+    def test_produit_epuise_retire_du_panier_a_la_commande(self):
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        Produit.objects.filter(pk=self.produit.pk).update(stock=0)
+
+        self.client.post(reverse("boutique:panier"), {**CLIENT, "mode_paiement": "livraison"})
+
+        self.assertFalse(Commande.objects.exists())
+        self.assertEqual(self.client.session["panier"], {})
+
+    # 4. Adresse IP fiable derrière un proxy
+    @override_settings(FAIRE_CONFIANCE_PROXY=True)
+    def test_adresse_ip_lit_la_valeur_ajoutee_par_le_proxy(self):
+        requete = RequestFactory().get("/", HTTP_X_FORWARDED_FOR="6.6.6.6, 41.202.1.1", REMOTE_ADDR="10.0.0.1")
+        self.assertEqual(adresse_ip(requete), "41.202.1.1")
+
+    @override_settings(FAIRE_CONFIANCE_PROXY=True)
+    def test_en_tete_falsifie_ne_contourne_pas_la_limite(self):
+        donnees = {"nom": "R", "prenom": "Robot", "email": "r@example.com", "telephone": "01", "message": "Spam"}
+        for numero in range(7):
+            # Le robot invente une adresse différente à chaque fois, le proxy ajoute la vraie
+            self.client.post(
+                reverse("boutique:accueil"), donnees,
+                HTTP_X_FORWARDED_FOR=f"1.2.3.{numero}, 41.202.1.1",
+            )
+        self.assertEqual(MessageContact.objects.count(), 5)
+
+    def test_django_axes_utilise_la_meme_adresse_ip(self):
+        from django.conf import settings
+        self.assertEqual(settings.AXES_CLIENT_IP_CALLABLE, "boutique.limites.adresse_ip")
+
+    # 5. Un simple visiteur ne crée pas de session en base
+    def test_visite_sans_panier_n_ecrit_pas_de_session(self):
+        self.client.get(reverse("boutique:accueil"))
+        self.client.get(self.produit.get_absolute_url())
+        self.assertEqual(Session.objects.count(), 0)
+
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        self.assertEqual(Session.objects.count(), 1)
+
+    # 6. Pas d'appel à CinetPay pour une référence inventée
+    @override_settings(CINETPAY_API_KEY="cle", CINETPAY_SITE_ID="123")
+    def test_reference_inconnue_n_appelle_pas_cinetpay(self):
+        with mock.patch.object(paiement.CinetPay, "verifier") as verifier:
+            self.client.post(reverse("boutique:paiement_notification"), {"cpm_trans_id": "INVENTEE"})
+            self.client.post(reverse("boutique:paiement_retour"), {"transaction_id": "INVENTEE"})
+        verifier.assert_not_called()
+
+    # 7. Une quantité ramenée à 0 retire la ligne
+    def test_rupture_retire_la_ligne_du_panier(self):
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        Produit.objects.filter(pk=self.produit.pk).update(stock=0)
+
+        self.client.post(reverse("boutique:panier_modifier", args=[self.produit.pk]), {"quantite": 2})
+
+        self.assertEqual(self.client.session["panier"], {})
+
+    # 8. Le compteur du panier ignore les produits retirés de la vente
+    def test_compteur_ignore_les_produits_desactives(self):
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        Produit.objects.filter(pk=self.produit.pk).update(actif=False)
+
+        page = self.client.get(reverse("boutique:accueil"))
+
+        self.assertEqual(page.context["nb_articles_panier"], 0)
+
+    # 9. Les erreurs de saisie ne consomment pas la limite anti-spam
+    def test_erreurs_de_saisie_ne_comptent_pas_dans_la_limite(self):
+        incomplet = {"nom": "Awa", "prenom": "", "email": "pas-un-email", "telephone": "", "message": ""}
+        for _ in range(8):
+            self.client.post(reverse("boutique:accueil"), incomplet)
+        self.client.post(reverse("boutique:accueil"), {
+            "nom": "Traoré", "prenom": "Awa", "email": "awa@example.com", "telephone": "07", "message": "Bonjour",
+        })
+        self.assertEqual(MessageContact.objects.count(), 1)
+
+
+@override_settings(
+    CINETPAY_API_KEY="",
+    CINETPAY_SITE_ID="",
+    PAIEMENT_MODE_TEST=True,
+    MEDIA_ROOT="media_tests",
+)
+class AccessibiliteTests(TestCase):
+    """Les messages d'erreur doivent être reliés à leur champ pour les lecteurs d'écran."""
+
+    def setUp(self):
+        cache.clear()
+        categorie = Categorie.objects.create(nom="Gaming")
+        self.produit = Produit.objects.create(
+            nom="Clavier a11y", categorie=categorie, description="Un clavier.", prix=10000,
+            image=SimpleUploadedFile("clavier.gif", GIF, content_type="image/gif"),
+        )
+
+    def tearDown(self):
+        self.produit.image.delete(save=False)
+
+    def test_erreur_du_formulaire_de_contact_reliee_au_champ(self):
+        page = self.client.post(reverse("boutique:accueil"), {
+            "nom": "Awa", "prenom": "A", "email": "pas-un-email", "telephone": "07", "message": "Bonjour",
+        }).content.decode()
+        self.assertIn('aria-describedby="id_email_error"', page)
+        self.assertIn('id="id_email_error"', page)
+
+    def test_erreur_de_note_reliee_au_groupe_d_etoiles(self):
+        page = self.client.post(self.produit.get_absolute_url(), {
+            "nom": "Awa", "commentaire": "Bien", "note": "",
+        }).content.decode()
+        self.assertIn('aria-describedby="id_note_error"', page)
+        self.assertIn('id="id_note_error"', page)
+
+    def test_erreur_du_choix_de_paiement_reliee_au_groupe(self):
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        page = self.client.post(reverse("boutique:panier"), {
+            "nom_complet": "Awa", "telephone": "07", "adresse": "Cocody", "mode_paiement": "inconnu",
+        }).content.decode()
+        self.assertIn('aria-describedby="id_mode_paiement_error"', page)
+        self.assertIn('id="id_mode_paiement_error"', page)
+
+    def test_liens_nouvel_onglet_annonces(self):
+        page = self.client.get(self.produit.get_absolute_url()).content.decode()
+        self.assertEqual(page.count('target="_blank"'), page.count("s'ouvre dans un nouvel onglet")
+                         + page.count("s&#x27;ouvre dans un nouvel onglet"))
+
+    def test_produit_a_une_seule_photo_reste_visible(self):
+        # Régression : la règle qui affiche la photo n'existait que pour les galeries de 2 photos et plus
+        page = self.client.get(self.produit.get_absolute_url()).content.decode()
+        self.assertIn("galerie-photo-active", page)
+        css = (Path(settings.BASE_DIR) / "static" / "css" / "main.css").read_text(encoding="utf-8")
+        self.assertIn(".fiche-image .galerie-photo-active {\nopacity: 1;", css)

@@ -235,6 +235,27 @@ class Commande(models.Model):
         return self.statut_paiement == self.PAIEMENT_PAYE
 
 
+class TransactionPaiement(models.Model):
+    """Chaque essai de paiement Mobile Money d'une commande.
+
+    On garde TOUS les essais : si un client réessaie avec un autre opérateur alors
+    que son premier paiement était seulement en retard, la confirmation tardive
+    de ce premier paiement retrouve quand même sa commande."""
+
+    commande = models.ForeignKey(Commande, on_delete=models.CASCADE, related_name="transactions")
+    reference = models.CharField("référence", max_length=60, unique=True)
+    mode_paiement = models.CharField(max_length=10, choices=Commande.MODES_PAIEMENT)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "essai de paiement"
+        verbose_name_plural = "essais de paiement"
+
+    def __str__(self):
+        return self.reference
+
+
 class LigneCommande(models.Model):
     commande = models.ForeignKey(Commande, on_delete=models.CASCADE, related_name="lignes")
     produit = models.ForeignKey(Produit, on_delete=models.SET_NULL, null=True)

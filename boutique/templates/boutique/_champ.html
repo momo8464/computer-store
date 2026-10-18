@@ -1,7 +1,12 @@
 <div class="contact {% if champ.errors %}erreur{% endif %}">
     <label for="{{ champ.id_for_label }}">{{ champ.label|capfirst }}</label>
     {{ champ }}
-    {% for erreur in champ.errors %}
-        <small class="message-erreur">{{ erreur }}</small>
-    {% endfor %}
+    {% if champ.errors %}
+        {# L'id est celui qu'annonce aria-describedby sur le champ : le lecteur d'écran lit l'erreur #}
+        <div id="{{ champ.auto_id }}_error" class="erreurs-champ">
+            {% for erreur in champ.errors %}
+                <small class="message-erreur">{{ erreur }}</small>
+            {% endfor %}
+        </div>
+    {% endif %}
 </div>

@@ -21,7 +21,7 @@ from django.db.models.functions import Greatest
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Commande, Produit
+from .models import Commande, Produit, TransactionPaiement
 from .notifications import notifier_nouvelle_commande
 
 logger = logging.getLogger(__name__)
@@ -123,7 +123,7 @@ class Simulation:
         return reverse("boutique:paiement_simulation", args=[commande.transaction_id])
 
     def verifier(self, transaction_id):
-        commande = Commande.objects.filter(transaction_id=transaction_id).first()
+        commande = commande_de_la_transaction(transaction_id)
         if commande is None:
             return Commande.PAIEMENT_ECHOUE, "", None, None
         return commande.statut_paiement, commande.operateur, commande.total, "XOF"
@@ -165,6 +165,13 @@ def _deduire_stock(commande):
         return
     for ligne in commande.lignes.all():
         if ligne.produit_id:
+            restant = Produit.objects.filter(pk=ligne.produit_id).values_list("stock", flat=True).first()
+            if restant is not None and restant < ligne.quantite:
+                # Possible si le stock a baissé pendant que le client payait : à traiter à la main
+                logger.warning(
+                    "Stock insuffisant pour la commande %s : %s × « %s » vendus, %s en stock",
+                    commande.pk, ligne.quantite, ligne.nom_produit, restant,
+                )
             Produit.objects.filter(pk=ligne.produit_id).update(
                 stock=Greatest(F("stock") - ligne.quantite, 0)
             )
@@ -186,7 +193,11 @@ def demarrer_paiement(commande, request):
     """Prépare une nouvelle transaction et renvoie l'URL de la page de paiement."""
     commande.transaction_id = f"CS{commande.pk}-{secrets.token_hex(5).upper()}"
     commande.statut_paiement = Commande.PAIEMENT_EN_ATTENTE
-    commande.save(update_fields=["transaction_id", "statut_paiement", "mode_paiement"])
+    with transaction.atomic():
+        commande.save(update_fields=["transaction_id", "statut_paiement", "mode_paiement"])
+        TransactionPaiement.objects.create(
+            commande=commande, reference=commande.transaction_id, mode_paiement=commande.mode_paiement
+        )
     return _fournisseur_ou_erreur().initialiser(commande, request)
 
 
@@ -204,12 +215,19 @@ def _montant_correct(commande, montant, devise):
 def appliquer_statut(transaction_id, statut, moyen="", montant=None, devise=None):
     """Met à jour la commande ; idempotent (notification + retour peuvent arriver tous les deux)."""
     with transaction.atomic():
-        commande = (
-            Commande.objects.select_for_update()
-            .filter(transaction_id=transaction_id)
-            .first()
-        )
-        if commande is None or commande.est_payee:
+        commande = commande_de_la_transaction(transaction_id, verrouiller=True)
+        if commande is None:
+            return None
+        if commande.est_payee:
+            if statut == Commande.PAIEMENT_PAYE and transaction_id != commande.transaction_id:
+                # Le client a payé deux fois (deux essais aboutis) : à rembourser
+                logger.error(
+                    "Double paiement pour la commande %s : %s accepté alors qu'elle était déjà payée (%s)",
+                    commande.pk, transaction_id, commande.transaction_id,
+                )
+            return commande
+        if transaction_id != commande.transaction_id and statut != Commande.PAIEMENT_PAYE:
+            # L'échec d'un ANCIEN essai ne doit pas écraser l'essai en cours
             return commande
 
         if statut == Commande.PAIEMENT_PAYE and not _montant_correct(commande, montant, devise):
@@ -221,6 +239,7 @@ def appliquer_statut(transaction_id, statut, moyen="", montant=None, devise=None
 
         if statut == Commande.PAIEMENT_PAYE:
             commande.statut_paiement = Commande.PAIEMENT_PAYE
+            commande.transaction_id = transaction_id  # l'essai qui a réellement abouti
             commande.operateur = moyen[:30]
             commande.paye_le = timezone.now()
             _deduire_stock(commande)
@@ -230,6 +249,20 @@ def appliquer_statut(transaction_id, statut, moyen="", montant=None, devise=None
             commande.statut_paiement = Commande.PAIEMENT_ECHOUE
             commande.save(update_fields=["statut_paiement"])
         return commande
+
+
+def commande_de_la_transaction(reference, verrouiller=False):
+    """Retrouve la commande d'un essai de paiement, même ancien."""
+    commandes = Commande.objects.select_for_update() if verrouiller else Commande.objects
+    return commandes.filter(transactions__reference=reference).first()
+
+
+def transaction_a_verifier(reference):
+    """Vrai si la référence existe chez nous et que sa commande n'est pas déjà payée.
+    Évite d'appeler l'API CinetPay pour une référence inventée."""
+    return TransactionPaiement.objects.filter(
+        reference=reference
+    ).exclude(commande__statut_paiement=Commande.PAIEMENT_PAYE).exists()
 
 
 def verifier_et_appliquer(transaction_id):

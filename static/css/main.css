@@ -2907,6 +2907,14 @@ transform: scale(0.94);
 transition: opacity 0.45s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
 }
 
+/* Photo affichée : la seule photo d'un produit, ou celle choisie dans la galerie
+   (pour plusieurs photos, la fiche produit génère les règles « :checked » correspondantes) */
+.fiche-image .galerie-photo-active {
+opacity: 1;
+visibility: visible;
+transform: none;
+}
+
 .galerie-vignettes {
 display: flex;
 gap: 0.7rem;
@@ -3302,4 +3310,136 @@ overflow: hidden;
 .notifications {
     bottom: 5rem;
 }
+}
+
+
+/* ===================================
+21. ACCESSIBILITÉ : CONTRASTES ET FOCUS (WCAG 2.1 AA)
+   L'orange de la marque (#f5a623) reste la couleur des fonds et décors.
+   Mais il est trop clair pour du texte blanc posé dessus (2:1) et pour du
+   texte orange sur fond clair : on utilise donc les couleurs ci-dessous.
+=================================== */
+
+:root {
+--texte-sur-orange: #171717;  /* texte noir sur fond orange : 8,9:1 */
+--orange-texte: #b45309;      /* texte orange sur fond clair : 5:1 */
+--orange-graphique: #d97706;  /* étoiles et pictogrammes orange : 3,2:1 */
+--brun-texte: #8a5200;        /* texte sur fond crème : 6:1 */
+--bordure-champ: #8a919c;     /* contour des champs : 3:1 */
+--contour-focus: #171717;     /* contour clavier : 18:1 sur blanc */
+}
+
+/* 1. Texte noir sur les fonds orange */
+.btn-principal,
+.btn-principal:hover,
+.badge-produit,
+.button-contact button[type="submit"],
+.compteur-panier,
+.produit button:hover,
+.notification-info .notification-icone,
+.notification-warning .notification-icone {
+color: var(--texte-sur-orange);
+}
+
+/* 2. Texte orange sur fond clair : orange plus foncé */
+.section-eyebrow,
+.mot-accent,
+.stats dd,
+.code-erreur,
+.header nav a:hover,
+.header .lien-panier:hover,
+.filtre:hover,
+.produit h3 a:hover,
+.fil-ariane a:hover,
+.note-carte:hover,
+.note-fiche:hover {
+color: var(--orange-texte);
+}
+
+.avatar-avis {
+color: var(--brun-texte);
+}
+
+/* Étoiles (graphiques) : orange un peu plus soutenu, étoiles vides bien visibles */
+.etoiles {
+background: linear-gradient(90deg, var(--orange-graphique) var(--remplissage), var(--bordure-champ) var(--remplissage));
+-webkit-background-clip: text;
+background-clip: text;
+}
+
+.etoiles-saisie label {
+color: var(--bordure-champ);
+}
+
+.etoiles-saisie input:checked ~ label,
+.etoiles-saisie label:hover,
+.etoiles-saisie label:hover ~ label {
+color: var(--orange-graphique);
+}
+
+/* 3. WhatsApp : texte et icône vert très foncé sur le vert WhatsApp (7,5:1) */
+.btn-whatsapp,
+.btn-whatsapp:hover,
+.whatsapp-flottant {
+color: #052e16;
+}
+
+/* 4. Badge du haut de page : brun plus foncé */
+.hero-badge {
+color: var(--brun-texte);
+}
+
+/* 5. Contour des champs et des cartes de choix visibles (3:1) */
+.contact input,
+.contact textarea,
+.recherche,
+.panier-quantite input,
+.option-paiement {
+border-color: var(--bordure-champ);
+}
+
+/* Au focus, le champ est entouré de noir plutôt que d'orange pâle */
+.contact input:focus,
+.contact textarea:focus,
+.recherche:focus-within {
+border-color: var(--contour-focus);
+}
+
+/* 7. Contour clavier bien visible partout */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+.header nav a:focus-visible {
+outline: 0.2rem solid var(--contour-focus);
+outline-offset: 0.2rem;
+}
+
+.option-paiement:has(input:focus-visible),
+.etoiles-saisie input:focus-visible + label {
+outline: 0.2rem solid var(--contour-focus);
+outline-offset: 0.15rem;
+}
+
+/* Sur les fonds sombres (pied de page, bandeau), contour clair */
+footer :focus-visible,
+.bandeau :focus-visible {
+outline-color: #fbbf4d;
+}
+
+/* 8. Zones cliquables plus grandes, sans changer la mise en page */
+.fil-ariane a {
+display: inline-block;
+
+margin-block: -0.6rem;
+padding-block: 0.6rem;
+}
+
+.indicateur-scroll::after {
+content: "";
+
+position: absolute;
+inset: -0.6rem -1rem;
 }

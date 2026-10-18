@@ -9,20 +9,21 @@ class Panier:
 
     def __init__(self, request):
         self.session = request.session
-        self.contenu = self.session.setdefault(CLE_SESSION, {})
+        # .get() et non .setdefault() : simplement LIRE le panier ne doit pas créer
+        # de session en base pour chaque visiteur (seul un ajout l'enregistre)
+        self.contenu = self.session.get(CLE_SESSION, {})
 
     def ajouter(self, produit, quantite=1):
-        cle = str(produit.id)
-        actuelle = self.contenu.get(cle, 0)
-        self.contenu[cle] = min(actuelle + quantite, QUANTITE_MAX, produit.stock)
-        self._sauver()
+        self.modifier(produit, self.contenu.get(str(produit.id), 0) + quantite)
 
     def modifier(self, produit, quantite):
         cle = str(produit.id)
+        quantite = min(quantite, QUANTITE_MAX, produit.stock)
         if quantite <= 0:
+            # Quantité nulle demandée, ou produit en rupture : la ligne disparaît
             self.contenu.pop(cle, None)
         else:
-            self.contenu[cle] = min(quantite, QUANTITE_MAX, produit.stock)
+            self.contenu[cle] = quantite
         self._sauver()
 
     def retirer(self, produit):
@@ -30,8 +31,7 @@ class Panier:
         self._sauver()
 
     def vider(self):
-        self.session[CLE_SESSION] = {}
-        self.contenu = self.session[CLE_SESSION]
+        self.contenu = {}
         self._sauver()
 
     def lignes(self):
@@ -46,7 +46,9 @@ class Panier:
 
     @property
     def nombre_articles(self):
-        return sum(self.contenu.values())
+        if not self.contenu:
+            return 0  # panier vide : aucune requête en base
+        return sum(ligne["quantite"] for ligne in self.lignes())
 
     @property
     def total(self):
@@ -56,4 +58,5 @@ class Panier:
         return len(self.contenu)
 
     def _sauver(self):
-        self.session.modified = True
+        # Ré-assigner le dictionnaire marque la session comme modifiée
+        self.session[CLE_SESSION] = self.contenu

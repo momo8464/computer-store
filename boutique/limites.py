@@ -9,13 +9,16 @@ from django.core.cache import cache
 
 
 def adresse_ip(request):
-    # Derrière l'hébergeur (proxy), la vraie adresse est dans X-Forwarded-For.
-    # On ne lui fait confiance que si on l'a explicitement activé : sinon un
-    # visiteur pourrait inventer cet en-tête pour contourner la limite.
+    """Adresse IP du visiteur (utilisée aussi par django-axes, voir settings).
+
+    Derrière l'hébergeur (proxy), la vraie adresse est dans X-Forwarded-For.
+    Attention : le visiteur peut écrire ce qu'il veut au DÉBUT de cet en-tête ;
+    seule la DERNIÈRE valeur est ajoutée par notre proxy, c'est donc la seule fiable.
+    On ne lit cet en-tête que si on a déclaré être derrière un proxy."""
     if settings.FAIRE_CONFIANCE_PROXY:
-        transmise = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        if transmise:
-            return transmise.split(",")[0].strip()
+        transmises = [ip.strip() for ip in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if ip.strip()]
+        if transmises:
+            return transmises[-1]
     return request.META.get("REMOTE_ADDR", "inconnue")
 
 

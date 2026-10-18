@@ -1,4 +1,4 @@
-<fieldset class="choix-paiement {% if champ.errors %}erreur{% endif %}">
+<fieldset class="choix-paiement {% if champ.errors %}erreur{% endif %}"{% if champ.errors %} aria-describedby="{{ champ.auto_id }}_error"{% endif %}>
     <legend>{{ champ.label }}</legend>
 
     <div class="options-paiement">
@@ -14,7 +14,11 @@
         {% endfor %}
     </div>
 
-    {% for erreur in champ.errors %}
-        <small class="message-erreur">{{ erreur }}</small>
-    {% endfor %}
+    {% if champ.errors %}
+        <div id="{{ champ.auto_id }}_error" class="erreurs-champ">
+            {% for erreur in champ.errors %}
+                <small class="message-erreur">{{ erreur }}</small>
+            {% endfor %}
+        </div>
+    {% endif %}
 </fieldset>

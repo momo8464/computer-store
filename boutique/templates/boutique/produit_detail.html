@@ -35,11 +35,11 @@
                     {% for image, legende in galerie %}
                         #photo-{{ forloop.counter }}:checked ~ .galerie-vignettes label[for="photo-{{ forloop.counter }}"],
                     {% endfor %}
-                    .vignette-active { border-color: var(--orange); box-shadow: 0 0 0 0.2rem rgba(245, 166, 35, 0.25); }
+                    .vignette-active { border-color: var(--orange-texte); box-shadow: 0 0 0 0.2rem rgba(180, 83, 9, 0.25); }
                     {% for image, legende in galerie %}
                         #photo-{{ forloop.counter }}:focus-visible ~ .galerie-vignettes label[for="photo-{{ forloop.counter }}"],
                     {% endfor %}
-                    .vignette-focus { outline: 0.2rem solid var(--orange); outline-offset: 0.2rem; }
+                    .vignette-focus { outline: 0.2rem solid var(--contour-focus); outline-offset: 0.2rem; }
                 </style>
                 {% for image, legende in galerie %}
                     <input type="radio" name="photo" id="photo-{{ forloop.counter }}" class="galerie-choix"
@@ -133,6 +133,7 @@
                 <a href="{{ lien_whatsapp }}" class="btn btn-whatsapp btn-large" target="_blank" rel="noopener">
                     {% include "_icone_whatsapp.html" %}
                     {% if produit.en_stock %}Commander sur WhatsApp{% else %}Être prévenu sur WhatsApp{% endif %}
+                    <span class="visuellement-cache">(s'ouvre dans un nouvel onglet)</span>
                 </a>
             </div>
 

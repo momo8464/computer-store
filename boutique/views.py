@@ -43,13 +43,14 @@ def _produits_filtres(request):
 
 def accueil(request):
     if request.method == "POST":
-        if limite_depassee(request, "contact", maximum=5):
-            messages.error(request, "Trop de messages envoyés. Réessayez dans une heure ou appelez-nous.")
-            return redirect(reverse("boutique:accueil") + "#contact")
         form = ContactForm(request.POST)
         if form.is_valid():
             if form.cleaned_data.get("site_web"):
                 # Robot pris au piège : on fait comme si tout s'était bien passé
+                return redirect(reverse("boutique:accueil") + "#contact")
+            # Seuls les messages valides comptent dans la limite (une erreur de saisie ne pénalise pas)
+            if limite_depassee(request, "contact", maximum=5):
+                messages.error(request, "Trop de messages envoyés. Réessayez dans une heure ou appelez-nous.")
                 return redirect(reverse("boutique:accueil") + "#contact")
             contact = form.save()
             messages.success(
@@ -89,14 +90,14 @@ def produit_detail(request, slug):
     deja_note = produit.pk in request.session.get("avis_deposes", [])
 
     if request.method == "POST":
-        if limite_depassee(request, "avis", maximum=5):
-            messages.error(request, "Trop d'avis envoyés depuis votre connexion. Réessayez plus tard.")
-            return redirect(produit.get_absolute_url() + "#avis")
         form = AvisForm(request.POST)
         if deja_note:
             messages.info(request, "Vous avez déjà donné votre avis sur ce produit, merci !")
             return redirect(produit.get_absolute_url() + "#avis")
         if form.is_valid():
+            if limite_depassee(request, "avis", maximum=5):
+                messages.error(request, "Trop d'avis envoyés depuis votre connexion. Réessayez plus tard.")
+                return redirect(produit.get_absolute_url() + "#avis")
             # Champ piège invisible : seuls les robots le remplissent
             if not form.cleaned_data.get("site_web"):
                 avis = form.save(commit=False)
@@ -206,6 +207,23 @@ def _commande_en_cours(request):
     return Commande.objects.prefetch_related("lignes").filter(pk=commande_id).first()
 
 
+def _stock_manquant(lignes):
+    """Relit le stock (verrouillé jusqu'à la fin de la transaction) au moment de commander.
+    Renvoie [(produit, quantité encore disponible), ...] pour les lignes en dépassement."""
+    stocks = dict(
+        Produit.objects.select_for_update()
+        .filter(pk__in=[ligne["produit"].pk for ligne in lignes])
+        .values_list("pk", "stock")
+    )
+    manques = []
+    for ligne in lignes:
+        disponible = stocks.get(ligne["produit"].pk, 0)
+        if ligne["quantite"] > disponible:
+            ligne["produit"].stock = disponible
+            manques.append((ligne["produit"], disponible))
+    return manques
+
+
 def panier(request):
     panier = Panier(request)
     lignes = list(panier.lignes())
@@ -213,17 +231,29 @@ def panier(request):
 
     if request.method == "POST":
         form = CommandeForm(request.POST, mobile_money=paiement.mobile_money_disponible())
-        if limite_depassee(request, "commande", maximum=10):
-            messages.error(
-                request,
-                "Trop de commandes passées depuis votre connexion. "
-                "Contactez-nous sur WhatsApp si vous avez besoin d'aide.",
-            )
-            return redirect("boutique:panier")
         if not lignes:
             messages.error(request, "Votre panier est vide.")
         elif form.is_valid():
+            # Seules les commandes valides comptent dans la limite
+            if limite_depassee(request, "commande", maximum=10):
+                messages.error(
+                    request,
+                    "Trop de commandes passées depuis votre connexion. "
+                    "Contactez-nous sur WhatsApp si vous avez besoin d'aide.",
+                )
+                return redirect("boutique:panier")
             with transaction.atomic():
+                manques = _stock_manquant(lignes)
+                if manques:
+                    # Le stock a baissé depuis l'ajout au panier (autre client…) :
+                    # on ajuste le panier et on laisse le client vérifier avant de commander
+                    for produit, disponible in manques:
+                        panier.modifier(produit, disponible)
+                        if disponible:
+                            messages.warning(request, f"Il ne reste que {disponible} « {produit.nom} » : quantité ajustée.")
+                        else:
+                            messages.error(request, f"« {produit.nom} » vient d'être épuisé et a été retiré du panier.")
+                    return redirect("boutique:panier")
                 commande = form.save(commit=False)
                 commande.total = total
                 commande.save()
@@ -287,7 +317,8 @@ def commande_payer(request):
     commande = _commande_en_cours(request)
     if commande is None:
         return redirect("boutique:accueil")
-    if commande.est_payee:
+    if commande.est_payee or commande.statut_paiement == Commande.PAIEMENT_A_LA_LIVRAISON:
+        # Déjà payée, ou déjà validée en paiement à la livraison : rien à repayer
         return redirect("boutique:commande_confirmee")
     form = ChoixPaiementForm(request.POST, mobile_money=paiement.mobile_money_disponible())
     if not form.is_valid():
@@ -305,7 +336,13 @@ def paiement_retour(request):
         # n'est pas envoyé. On vérifie la transaction puis on se redirige en GET,
         # requête qui, elle, transporte la session du client.
         transaction_id = request.POST.get("transaction_id") or request.POST.get("cpm_trans_id")
-        if transaction_id:
+        # On n'interroge CinetPay que pour une référence connue et pas encore payée,
+        # et dans une limite raisonnable par adresse IP
+        if (
+            transaction_id
+            and paiement.transaction_a_verifier(transaction_id)
+            and not limite_depassee(request, "retour-paiement", maximum=30)
+        ):
             try:
                 paiement.verifier_et_appliquer(transaction_id)
             except paiement.ErreurPaiement:
@@ -332,7 +369,8 @@ def paiement_notification(request):
     """Notification serveur à serveur de CinetPay (notify_url).
     On revérifie le statut auprès de CinetPay avant toute mise à jour."""
     transaction_id = request.POST.get("cpm_trans_id") or request.POST.get("transaction_id")
-    if transaction_id:
+    # Référence inconnue ou commande déjà payée : rien à vérifier, pas d'appel à CinetPay
+    if transaction_id and paiement.transaction_a_verifier(transaction_id):
         try:
             paiement.verifier_et_appliquer(transaction_id)
         except paiement.ErreurPaiement:
@@ -345,7 +383,9 @@ def paiement_simulation(request, transaction_id):
     """Fausse page Mobile Money, disponible seulement sans clés CinetPay."""
     if not paiement.mode_simulation():
         raise Http404
-    commande = get_object_or_404(Commande, transaction_id=transaction_id)
+    commande = paiement.commande_de_la_transaction(transaction_id)
+    if commande is None:
+        raise Http404
     if request.method == "POST":
         if request.POST.get("action") == "payer":
             paiement.appliquer_statut(

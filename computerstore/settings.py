@@ -56,8 +56,8 @@ AXES_LOCKOUT_TEMPLATE = 'admin/compte_bloque.html'
 # Mettre 1 si le site est derrière un proxy de l'hébergeur (Render, Railway…) :
 # la vraie adresse IP des visiteurs est alors lue dans l'en-tête X-Forwarded-For.
 FAIRE_CONFIANCE_PROXY = os.environ.get('DJANGO_PROXY_DE_CONFIANCE', '0') == '1'
-if FAIRE_CONFIANCE_PROXY:
-    AXES_IPWARE_PROXY_COUNT = 1
+# django-axes utilise la même fonction que l'anti-spam pour trouver l'adresse IP
+AXES_CLIENT_IP_CALLABLE = 'boutique.limites.adresse_ip'
 
 # Origines autorisées pour les formulaires en HTTPS (ex. https://computerstore.com)
 CSRF_TRUSTED_ORIGINS = [

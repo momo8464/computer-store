@@ -1687,3 +1687,106 @@ grid-template-columns: minmax(0, 1fr);
 max-width: 34rem;
 margin: 0 auto;
 }
+
+
+/* ===================================
+11. ACCESSIBILITÉ : CONTRASTES ET FOCUS (WCAG 2.1 AA)
+   Même principe que sur le site : l'orange reste en fond et en décor,
+   mais le texte posé dessus est noir, et le texte orange est assombri.
+=================================== */
+
+:root {
+--link-fg: #8a5200;
+--link-hover-color: #6b3f00;
+--link-selected-fg: #8a5200;
+}
+
+/* Texte noir sur fond orange : boutons « Enregistrer », pagination, avatar, connexion */
+.button.default,
+input[type="submit"].default,
+.submit-row input.default,
+.paginator .this-page,
+.avatar,
+.bouton-connexion {
+color: #171717;
+}
+
+/* Texte orange sur fond clair : orange plus foncé */
+.eyebrow-admin,
+.carte-orange .carte-stat-valeur,
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited,
+#changelist-filter li.selected a,
+.retour-site:hover {
+color: #b45309 !important;
+}
+
+.pastille-nouvelle,
+.pastille-paiement-attente {
+color: #8a5200;
+}
+
+.toggle-nav-sidebar {
+color: #b45309;
+}
+
+/* Contour des champs visible (3:1) */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="tel"],
+input[type="search"],
+textarea,
+select,
+.vTextField,
+body.login.connexion .form-row #id_username,
+body.login.connexion .form-row #id_password {
+border-color: #8a919c;
+}
+
+/* Contour clavier bien visible : noir sur fond clair, jaune clair sur fond sombre */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+outline: 0.15rem solid #171717;
+outline-offset: 0.15rem;
+}
+
+#header :focus-visible,
+.connexion-marque :focus-visible,
+.module h2 :focus-visible,
+.module caption :focus-visible {
+outline-color: #fbbf4d;
+}
+
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) {
+    --link-fg: #fbbf4d;
+    --link-hover-color: #fcd17d;
+}
+
+:root:not([data-theme="light"]) a:focus-visible,
+:root:not([data-theme="light"]) button:focus-visible,
+:root:not([data-theme="light"]) input:focus-visible,
+:root:not([data-theme="light"]) select:focus-visible,
+:root:not([data-theme="light"]) textarea:focus-visible {
+    outline-color: #fbbf4d;
+}
+}
+
+html[data-theme="dark"] {
+--link-fg: #fbbf4d;
+--link-hover-color: #fcd17d;
+}
+
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] select:focus-visible,
+html[data-theme="dark"] textarea:focus-visible {
+outline-color: #fbbf4d;
+}

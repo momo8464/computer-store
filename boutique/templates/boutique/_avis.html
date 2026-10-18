@@ -62,7 +62,7 @@
                     <form method="post" action="#avis">
                         {% csrf_token %}
 
-                        <fieldset class="choix-etoiles {% if form_avis.note.errors %}erreur{% endif %}">
+                        <fieldset class="choix-etoiles {% if form_avis.note.errors %}erreur{% endif %}"{% if form_avis.note.errors %} aria-describedby="{{ form_avis.note.auto_id }}_error"{% endif %}>
                             <legend>{{ form_avis.note.label }}</legend>
                             {# Étoiles de 5 à 1 : affichées à l'envers pour que le survol colore les étoiles « précédentes » #}
                             <div class="etoiles-saisie">
@@ -74,9 +74,13 @@
                                     </label>
                                 {% endfor %}
                             </div>
-                            {% for erreur in form_avis.note.errors %}
-                                <small class="message-erreur">{{ erreur }}</small>
-                            {% endfor %}
+                            {% if form_avis.note.errors %}
+                                <div id="{{ form_avis.note.auto_id }}_error" class="erreurs-champ">
+                                    {% for erreur in form_avis.note.errors %}
+                                        <small class="message-erreur">{{ erreur }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </fieldset>
 
                         {% include "boutique/_champ.html" with champ=form_avis.nom %}

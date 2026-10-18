@@ -2,7 +2,9 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 
-from .models import Avis, Categorie, Commande, LigneCommande, MessageContact, PhotoProduit, Produit
+from .models import (
+    Avis, Categorie, Commande, LigneCommande, MessageContact, PhotoProduit, Produit, TransactionPaiement,
+)
 from .notifications import STATUTS_NOTIFIES, notifier_changement_statut
 
 
@@ -116,6 +118,18 @@ class LigneCommandeInline(admin.TabularInline):
     can_delete = False
 
 
+class TransactionPaiementInline(admin.TabularInline):
+    model = TransactionPaiement
+    extra = 0
+    fields = ["reference", "mode_paiement", "cree_le"]
+    readonly_fields = fields
+    can_delete = False
+    verbose_name_plural = "Essais de paiement Mobile Money"
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Commande)
 class CommandeAdmin(admin.ModelAdmin):
     list_display = [
@@ -132,7 +146,7 @@ class CommandeAdmin(admin.ModelAdmin):
         ("Commande", {"fields": ["statut", "total", "cree_le"]}),
         ("Paiement", {"fields": ["mode_paiement", "statut_paiement", "operateur", "transaction_id", "paye_le"]}),
     ]
-    inlines = [LigneCommandeInline]
+    inlines = [LigneCommandeInline, TransactionPaiementInline]
 
     @admin.display(description="Paiement", ordering="statut_paiement")
     def pastille_paiement(self, obj):
