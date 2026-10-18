@@ -1790,3 +1790,20 @@ html[data-theme="dark"] select:focus-visible,
 html[data-theme="dark"] textarea:focus-visible {
 outline-color: #fbbf4d;
 }
+
+/* Listes déroulantes (ex. statut des commandes) : Django impose une hauteur fixe
+   de 30 px, trop petite avec nos marges intérieures, ce qui coupait le texte.
+   On laisse la hauteur s'adapter au contenu. */
+select:not([multiple]) {
+height: auto;
+min-height: 2.5rem;
+
+padding: 0.45rem 2.2rem 0.45rem 0.75rem;
+
+line-height: 1.4;
+}
+
+/* Dans les tableaux de l'admin, la liste prend la place nécessaire au texte le plus long */
+#changelist table select {
+min-width: 9.5rem;
+}

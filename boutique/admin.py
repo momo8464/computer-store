@@ -6,6 +6,7 @@ from .models import (
     Avis, Categorie, Commande, LigneCommande, MessageContact, PhotoProduit, Produit, TransactionPaiement,
 )
 from .notifications import STATUTS_NOTIFIES, notifier_changement_statut
+from .templatetags.boutique_extras import fcfa
 
 
 @admin.register(Categorie)
@@ -132,8 +133,9 @@ class TransactionPaiementInline(admin.TabularInline):
 
 @admin.register(Commande)
 class CommandeAdmin(admin.ModelAdmin):
+    # « statut » juste après le client : la colonne à modifier reste visible sans faire défiler
     list_display = [
-        "id", "nom_complet", "telephone", "total", "mode_paiement", "pastille_paiement", "statut", "cree_le",
+        "id", "nom_complet", "statut", "pastille_paiement", "total_fcfa", "mode_paiement", "telephone", "cree_le",
     ]
     list_editable = ["statut"]
     list_filter = ["statut", "statut_paiement", "mode_paiement"]
@@ -147,6 +149,10 @@ class CommandeAdmin(admin.ModelAdmin):
         ("Paiement", {"fields": ["mode_paiement", "statut_paiement", "operateur", "transaction_id", "paye_le"]}),
     ]
     inlines = [LigneCommandeInline, TransactionPaiementInline]
+
+    @admin.display(description="Total", ordering="total")
+    def total_fcfa(self, obj):
+        return fcfa(obj.total)
 
     @admin.display(description="Paiement", ordering="statut_paiement")
     def pastille_paiement(self, obj):

@@ -51,7 +51,7 @@ class Produit(models.Model):
     stock = models.PositiveIntegerField(default=10)
     actif = models.BooleanField(default=True)
     ordre = models.PositiveIntegerField(default=0)
-    cree_le = models.DateTimeField(auto_now_add=True)
+    cree_le = models.DateTimeField("créé le", auto_now_add=True)
 
     class Meta:
         ordering = ["ordre", "-cree_le"]
@@ -135,7 +135,7 @@ class Avis(models.Model):
         "publié", default=False,
         help_text="Un avis n'apparaît sur le site qu'une fois publié par l'administrateur.",
     )
-    cree_le = models.DateTimeField(auto_now_add=True)
+    cree_le = models.DateTimeField("déposé le", auto_now_add=True)
 
     class Meta:
         ordering = ["-cree_le"]
@@ -201,7 +201,7 @@ class Commande(models.Model):
     adresse = models.CharField("adresse de livraison", max_length=255)
     total = models.PositiveIntegerField(default=0)
     statut = models.CharField(max_length=10, choices=STATUTS, default="nouvelle")
-    cree_le = models.DateTimeField(auto_now_add=True)
+    cree_le = models.DateTimeField("créée le", auto_now_add=True)
 
     mode_paiement = models.CharField(
         "mode de paiement", max_length=10, choices=MODES_PAIEMENT, default=MODE_LIVRAISON
@@ -245,7 +245,7 @@ class TransactionPaiement(models.Model):
     commande = models.ForeignKey(Commande, on_delete=models.CASCADE, related_name="transactions")
     reference = models.CharField("référence", max_length=60, unique=True)
     mode_paiement = models.CharField(max_length=10, choices=Commande.MODES_PAIEMENT)
-    cree_le = models.DateTimeField(auto_now_add=True)
+    cree_le = models.DateTimeField("créé le", auto_now_add=True)
 
     class Meta:
         ordering = ["-cree_le"]
