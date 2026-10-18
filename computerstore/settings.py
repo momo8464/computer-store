@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -31,6 +33,31 @@ if not SECRET_KEY:
     SECRET_KEY = 'django-insecure-cle-de-developpement-uniquement'
 
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+
+# ===================================
+# PROTECTION DE L'ADMINISTRATION
+# ===================================
+# Adresse de l'administration. En production, choisissez une adresse difficile
+# à deviner (ex. gestion-cs-7k2p/) : les robots essaient toujours /admin/ en premier.
+ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'admin/').strip('/') + '/'
+
+# django-axes : après 5 mots de passe faux pour un même compte depuis une même
+# adresse IP, la connexion est bloquée pendant 1 heure.
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1  # en heures
+AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = 'admin/compte_bloque.html'
+
+# Mettre 1 si le site est derrière un proxy de l'hébergeur (Render, Railway…) :
+# la vraie adresse IP des visiteurs est alors lue dans l'en-tête X-Forwarded-For.
+FAIRE_CONFIANCE_PROXY = os.environ.get('DJANGO_PROXY_DE_CONFIANCE', '0') == '1'
+if FAIRE_CONFIANCE_PROXY:
+    AXES_IPWARE_PROXY_COUNT = 1
 
 # Origines autorisées pour les formulaires en HTTPS (ex. https://computerstore.com)
 CSRF_TRUSTED_ORIGINS = [
@@ -60,6 +87,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     'django.contrib.sitemaps',
+    'axes',
     'boutique',
 ]
 
@@ -73,6 +101,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Bloque les essais de mots de passe à répétition (doit rester en dernier)
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'computerstore.urls'
@@ -99,12 +129,34 @@ WSGI_APPLICATION = 'computerstore.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Base de données
+# - Sans DATABASE_URL : SQLite (un simple fichier), parfait pour démarrer.
+# - Avec DATABASE_URL : PostgreSQL ou MySQL, pour supporter beaucoup plus de monde.
+#     postgres://utilisateur:motdepasse@serveur:5432/nom_de_la_base
+#     mysql://utilisateur:motdepasse@serveur:3306/nom_de_la_base
+#   Le code du site ne change pas : seule cette variable change.
+DATABASE_URL = os.environ.get('DATABASE_URL', '')
+
+if DATABASE_URL:
+    DATABASES = {
+        # conn_max_age : garde la connexion ouverte 10 min au lieu d'en ouvrir une par page
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, conn_health_checks=True),
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+            'OPTIONS': {
+                # Mode WAL : les visiteurs peuvent lire pendant qu'une commande s'enregistre
+                'init_command': 'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;',
+                # Une écriture réserve la base dès le début : évite les erreurs « database is locked »
+                'transaction_mode': 'IMMEDIATE',
+                # Si la base est occupée, on patiente jusqu'à 20 s au lieu d'échouer tout de suite
+                'timeout': 20,
+            },
+        }
+    }
 
 
 # Password validation
@@ -163,6 +215,10 @@ STORAGES = {
 # ===================================
 CINETPAY_API_KEY = os.environ.get('CINETPAY_API_KEY', '')
 CINETPAY_SITE_ID = os.environ.get('CINETPAY_SITE_ID', '')
+
+# Fausse page de paiement pour tester sans argent réel.
+# Toujours désactivée sur le vrai site (DEBUG=0), même sans clés CinetPay.
+PAIEMENT_MODE_TEST = DEBUG
 
 # ===================================
 # E-MAILS DE NOTIFICATION

@@ -4,6 +4,11 @@ from .models import Avis, Commande, MessageContact
 
 
 class ContactForm(forms.ModelForm):
+    # Champ piège invisible pour les humains : s'il est rempli, c'est un robot
+    site_web = forms.CharField(required=False, widget=forms.TextInput(attrs={
+        "tabindex": "-1", "autocomplete": "off",
+    }))
+
     class Meta:
         model = MessageContact
         fields = ["nom", "prenom", "email", "telephone", "message"]
@@ -34,10 +39,13 @@ class CommandeForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, mobile_money=True, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["mode_paiement"].initial = Commande.MODE_ORANGE
-        self.fields["mode_paiement"].label = "Moyen de paiement"
+        champ = self.fields["mode_paiement"]
+        champ.label = "Moyen de paiement"
+        champ.initial = Commande.MODE_ORANGE if mobile_money else Commande.MODE_LIVRAISON
+        if not mobile_money:
+            champ.choices = _sans_mobile_money()
 
 
 class ChoixPaiementForm(forms.Form):
@@ -46,6 +54,15 @@ class ChoixPaiementForm(forms.Form):
     mode_paiement = forms.ChoiceField(
         label="Moyen de paiement", choices=Commande.MODES_PAIEMENT, widget=forms.RadioSelect
     )
+
+    def __init__(self, *args, mobile_money=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not mobile_money:
+            self.fields["mode_paiement"].choices = _sans_mobile_money()
+
+
+def _sans_mobile_money():
+    return [(valeur, nom) for valeur, nom in Commande.MODES_PAIEMENT if valeur == Commande.MODE_LIVRAISON]
 
 
 class AvisForm(forms.ModelForm):

@@ -2,6 +2,9 @@
 __pycache__/
 *.pyc
 db.sqlite3
+# Fichiers temporaires du mode WAL de SQLite
+db.sqlite3-wal
+db.sqlite3-shm
 media/
 staticfiles/
 

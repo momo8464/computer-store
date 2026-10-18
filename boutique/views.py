@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from . import paiement
 from .forms import AvisForm, ChoixPaiementForm, CommandeForm, ContactForm
+from .limites import limite_depassee
 from .models import Categorie, Commande, LigneCommande, Produit
 from .notifications import notifier_nouvel_avis
 from .panier import Panier
@@ -42,8 +43,14 @@ def _produits_filtres(request):
 
 def accueil(request):
     if request.method == "POST":
+        if limite_depassee(request, "contact", maximum=5):
+            messages.error(request, "Trop de messages envoyés. Réessayez dans une heure ou appelez-nous.")
+            return redirect(reverse("boutique:accueil") + "#contact")
         form = ContactForm(request.POST)
         if form.is_valid():
+            if form.cleaned_data.get("site_web"):
+                # Robot pris au piège : on fait comme si tout s'était bien passé
+                return redirect(reverse("boutique:accueil") + "#contact")
             contact = form.save()
             messages.success(
                 request,
@@ -82,6 +89,9 @@ def produit_detail(request, slug):
     deja_note = produit.pk in request.session.get("avis_deposes", [])
 
     if request.method == "POST":
+        if limite_depassee(request, "avis", maximum=5):
+            messages.error(request, "Trop d'avis envoyés depuis votre connexion. Réessayez plus tard.")
+            return redirect(produit.get_absolute_url() + "#avis")
         form = AvisForm(request.POST)
         if deja_note:
             messages.info(request, "Vous avez déjà donné votre avis sur ce produit, merci !")
@@ -202,7 +212,14 @@ def panier(request):
     total = sum(ligne["sous_total"] for ligne in lignes)
 
     if request.method == "POST":
-        form = CommandeForm(request.POST)
+        form = CommandeForm(request.POST, mobile_money=paiement.mobile_money_disponible())
+        if limite_depassee(request, "commande", maximum=10):
+            messages.error(
+                request,
+                "Trop de commandes passées depuis votre connexion. "
+                "Contactez-nous sur WhatsApp si vous avez besoin d'aide.",
+            )
+            return redirect("boutique:panier")
         if not lignes:
             messages.error(request, "Votre panier est vide.")
         elif form.is_valid():
@@ -224,7 +241,7 @@ def panier(request):
             request.session["derniere_commande"] = commande.pk
             return _lancer_paiement(request, commande)
     else:
-        form = CommandeForm()
+        form = CommandeForm(mobile_money=paiement.mobile_money_disponible())
 
     return render(
         request,
@@ -254,7 +271,10 @@ def paiement_echec(request):
         return redirect("boutique:accueil")
     if commande.est_payee or not commande.est_mobile_money:
         return redirect("boutique:commande_confirmee")
-    form = ChoixPaiementForm(initial={"mode_paiement": commande.mode_paiement})
+    form = ChoixPaiementForm(
+        initial={"mode_paiement": commande.mode_paiement},
+        mobile_money=paiement.mobile_money_disponible(),
+    )
     return render(
         request,
         "boutique/paiement_echec.html",
@@ -269,7 +289,7 @@ def commande_payer(request):
         return redirect("boutique:accueil")
     if commande.est_payee:
         return redirect("boutique:commande_confirmee")
-    form = ChoixPaiementForm(request.POST)
+    form = ChoixPaiementForm(request.POST, mobile_money=paiement.mobile_money_disponible())
     if not form.is_valid():
         return redirect("boutique:paiement_echec")
     commande.mode_paiement = form.cleaned_data["mode_paiement"]

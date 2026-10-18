@@ -1,0 +1,26 @@
+{% extends "admin/login.html" %}
+
+{% block title %}Connexion bloquée | Computer Store{% endblock %}
+
+{% block content %}
+<div class="connexion-fond" aria-hidden="true">
+    <span class="bulle bulle-orange"></span>
+    <span class="bulle bulle-verte"></span>
+</div>
+
+<div class="connexion-carte connexion-bloquee">
+    <div class="connexion-formulaire" id="content-main">
+        <div class="connexion-entete">
+            <h2>🔒 Connexion bloquée</h2>
+            <p>Trop de mots de passe incorrects ont été saisis pour ce compte.</p>
+        </div>
+        <p class="errornote">
+            Par sécurité, la connexion est suspendue pendant 1 heure.
+            Si vous êtes l'administrateur et que vous avez oublié votre mot de passe,
+            un autre administrateur peut le réinitialiser, ou utilisez la commande
+            <code>python manage.py changepassword</code> sur le serveur.
+        </p>
+        <a href="/" class="retour-site"><span aria-hidden="true">←</span> Retour au site</a>
+    </div>
+</div>
+{% endblock %}

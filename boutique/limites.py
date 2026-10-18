@@ -1,0 +1,32 @@
+"""Limite le nombre d'envois d'un formulaire par adresse IP (anti-spam).
+
+Exemple : 5 avis par heure et par adresse IP au maximum. Les compteurs sont
+gardés dans le cache de Django, ils disparaissent seuls à la fin de la période.
+"""
+
+from django.conf import settings
+from django.core.cache import cache
+
+
+def adresse_ip(request):
+    # Derrière l'hébergeur (proxy), la vraie adresse est dans X-Forwarded-For.
+    # On ne lui fait confiance que si on l'a explicitement activé : sinon un
+    # visiteur pourrait inventer cet en-tête pour contourner la limite.
+    if settings.FAIRE_CONFIANCE_PROXY:
+        transmise = request.META.get("HTTP_X_FORWARDED_FOR", "")
+        if transmise:
+            return transmise.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR", "inconnue")
+
+
+def limite_depassee(request, action, maximum, periode_secondes=3600):
+    """Compte un envoi de plus et renvoie True si la limite est dépassée."""
+    cle = f"limite:{action}:{adresse_ip(request)}"
+    # add() ne crée le compteur que s'il n'existe pas : la durée part du 1er envoi
+    cache.add(cle, 0, periode_secondes)
+    try:
+        nombre = cache.incr(cle)
+    except ValueError:  # compteur expiré entre-temps
+        cache.set(cle, 1, periode_secondes)
+        nombre = 1
+    return nombre > maximum

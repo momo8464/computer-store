@@ -1680,3 +1680,10 @@ to { transform: translate(6rem, -3rem) scale(0.9); }
     transition-duration: 0.01ms !important;
 }
 }
+
+/* Page « connexion bloquée » (django-axes) : une seule colonne */
+.connexion-carte.connexion-bloquee {
+grid-template-columns: minmax(0, 1fr);
+max-width: 34rem;
+margin: 0 auto;
+}

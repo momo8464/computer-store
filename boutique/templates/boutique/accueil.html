@@ -330,6 +330,12 @@
                     {% include "boutique/_champ.html" with champ=form.telephone %}
                     {% include "boutique/_champ.html" with champ=form.message %}
 
+                    {# Champ piège : caché aux visiteurs, rempli seulement par les robots #}
+                    <div class="champ-piege" aria-hidden="true">
+                        <label for="{{ form.site_web.id_for_label }}">Ne pas remplir</label>
+                        {{ form.site_web }}
+                    </div>
+
                     <div class="button-contact">
                         <button type="submit">
                             Envoyer le message

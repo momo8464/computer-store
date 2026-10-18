@@ -2,6 +2,7 @@ from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core import mail
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -9,7 +10,7 @@ from django.urls import reverse
 from . import paiement
 from django.core.exceptions import ValidationError
 
-from .models import Avis, Categorie, Commande, PhotoProduit, Produit
+from .models import Avis, Categorie, Commande, MessageContact, PhotoProduit, Produit
 
 # GIF 1×1 pour l'image obligatoire des produits
 GIF = (
@@ -28,12 +29,14 @@ CLIENT = {
 @override_settings(
     CINETPAY_API_KEY="",
     CINETPAY_SITE_ID="",
+    PAIEMENT_MODE_TEST=True,
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     BOUTIQUE_EMAILS_ALERTE=["boutique@example.com"],
     MEDIA_ROOT="media_tests",
 )
 class ParcoursCommandeTests(TestCase):
     def setUp(self):
+        cache.clear()  # remet à zéro les compteurs anti-spam
         categorie = Categorie.objects.create(nom="Gaming")
         self.produit = Produit.objects.create(
             nom="Souris test",
@@ -139,12 +142,12 @@ class ParcoursCommandeTests(TestCase):
         url = reverse("boutique:paiement_notification")
 
         # Le contenu de la notification ne suffit pas : CinetPay dit « refusé »
-        with mock.patch.object(paiement.CinetPay, "verifier", return_value=(Commande.PAIEMENT_ECHOUE, "")):
+        with mock.patch.object(paiement.CinetPay, "verifier", return_value=(Commande.PAIEMENT_ECHOUE, "", None, None)):
             self.client.post(url, {"cpm_trans_id": "CS1-TEST", "cpm_result": "00"})
         commande.refresh_from_db()
         self.assertEqual(commande.statut_paiement, Commande.PAIEMENT_ECHOUE)
 
-        with mock.patch.object(paiement.CinetPay, "verifier", return_value=(Commande.PAIEMENT_PAYE, "WAVECI")):
+        with mock.patch.object(paiement.CinetPay, "verifier", return_value=(Commande.PAIEMENT_PAYE, "WAVECI", "10000", "XOF")):
             reponse = self.client.post(url, {"cpm_trans_id": "CS1-TEST"})
         self.assertEqual(reponse.status_code, 200)
         commande.refresh_from_db()
@@ -165,7 +168,9 @@ class ParcoursCommandeTests(TestCase):
         self.assertIn(self.produit.get_absolute_url(), sitemap.content.decode())
 
         robots = self.client.get("/robots.txt").content.decode()
-        self.assertIn("Disallow: /admin/", robots)
+        # L'adresse de l'administration ne doit pas être révélée dans ce fichier public
+        self.assertNotIn("admin", robots)
+        self.assertIn("Disallow: /panier/", robots)
         self.assertIn("Sitemap: http://testserver/sitemap.xml", robots)
 
         page = self.client.get(self.produit.get_absolute_url()).content.decode()
@@ -203,6 +208,7 @@ class ParcoursCommandeTests(TestCase):
 )
 class NouvellesFonctionsTests(TestCase):
     def setUp(self):
+        cache.clear()  # remet à zéro les compteurs anti-spam
         categorie = Categorie.objects.create(nom="Gaming")
         self.produit = Produit.objects.create(
             nom="Clavier test",
@@ -314,3 +320,138 @@ class NouvellesFonctionsTests(TestCase):
         self.assertIn("Clavier%20test", page)
         self.assertIn("13%C2%A0000%C2%A0FCFA", page)
         self.assertIn("whatsapp-flottant", page)
+
+
+@override_settings(
+    CINETPAY_API_KEY="",
+    CINETPAY_SITE_ID="",
+    PAIEMENT_MODE_TEST=False,
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    BOUTIQUE_EMAILS_ALERTE=["boutique@example.com"],
+    MEDIA_ROOT="media_tests",
+)
+class SecuriteTests(TestCase):
+    """Comportement du VRAI site : pas de clés CinetPay, pas de mode test."""
+
+    def setUp(self):
+        cache.clear()
+        categorie = Categorie.objects.create(nom="Gaming")
+        self.produit = Produit.objects.create(
+            nom="Souris sécurité",
+            categorie=categorie,
+            description="Une souris.",
+            prix=10000,
+            stock=5,
+            image=SimpleUploadedFile("souris.gif", GIF, content_type="image/gif"),
+        )
+
+    def tearDown(self):
+        self.produit.image.delete(save=False)
+        cache.clear()
+
+    # --- 1. Mode test bloqué sur le vrai site ---
+
+    def test_page_de_paiement_simulee_inaccessible(self):
+        commande = Commande.objects.create(
+            **CLIENT, total=10000, mode_paiement=Commande.MODE_ORANGE,
+            statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-PIRATE",
+        )
+        url = reverse("boutique:paiement_simulation", args=[commande.transaction_id])
+
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.post(url, {"action": "payer"}).status_code, 404)
+        commande.refresh_from_db()
+        self.assertFalse(commande.est_payee)
+
+    def test_seul_le_paiement_a_la_livraison_est_propose(self):
+        self.client.post(reverse("boutique:panier_ajouter", args=[self.produit.pk]))
+        page = self.client.get(reverse("boutique:panier")).content.decode()
+        self.assertIn('value="livraison"', page)
+        self.assertNotIn('value="orange"', page)
+        self.assertNotIn("Mode test", page)
+
+        # Même en forçant la valeur dans la requête, Orange Money est refusé
+        reponse = self.client.post(reverse("boutique:panier"), {**CLIENT, "mode_paiement": "orange"})
+        self.assertEqual(reponse.status_code, 200)
+        self.assertFalse(Commande.objects.exists())
+
+    # --- 2. Administration protégée contre les essais de mots de passe ---
+
+    def test_admin_bloquee_apres_5_mots_de_passe_faux(self):
+        User.objects.create_superuser("patron", "", "le-bon-mot-de-passe-2026")
+        url = reverse("admin:login")
+
+        for _ in range(5):
+            self.client.post(url, {"username": "patron", "password": "faux"})
+        # Même le bon mot de passe est refusé pendant le blocage
+        reponse = self.client.post(url, {"username": "patron", "password": "le-bon-mot-de-passe-2026"})
+
+        self.assertEqual(reponse.status_code, 429)
+        self.assertIn("Connexion bloquée", reponse.content.decode())
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_connexion_normale_toujours_possible(self):
+        User.objects.create_superuser("patron", "", "le-bon-mot-de-passe-2026")
+        self.client.post(reverse("admin:login"), {"username": "patron", "password": "faux"})
+        reponse = self.client.post(
+            reverse("admin:login") + "?next=" + reverse("admin:index"),
+            {"username": "patron", "password": "le-bon-mot-de-passe-2026"},
+        )
+        self.assertRedirects(reponse, reverse("admin:index"))
+
+    # --- 3. Limites anti-spam ---
+
+    def test_contact_limite_a_5_messages_par_heure(self):
+        donnees = {
+            "nom": "Test", "prenom": "Robot", "email": "robot@example.com",
+            "telephone": "01", "message": "Bonjour", "site_web": "",
+        }
+        for _ in range(7):
+            self.client.post(reverse("boutique:accueil"), donnees)
+        self.assertEqual(MessageContact.objects.count(), 5)
+
+    def test_contact_robot_pris_au_piege(self):
+        self.client.post(reverse("boutique:accueil"), {
+            "nom": "Test", "prenom": "Robot", "email": "robot@example.com",
+            "telephone": "01", "message": "Spam", "site_web": "http://spam.example",
+        })
+        self.assertEqual(MessageContact.objects.count(), 0)
+
+    def test_avis_limites_par_adresse_ip(self):
+        url = self.produit.get_absolute_url()
+        # Un robot qui change de session à chaque envoi reste limité par son adresse IP
+        for numero in range(7):
+            self.client.cookies.clear()
+            self.client.post(url, {"note": 5, "nom": f"Robot {numero}", "commentaire": "Spam", "site_web": ""})
+        self.assertEqual(Avis.objects.count(), 5)
+
+    # --- 4. Montant payé vérifié ---
+
+    def test_paiement_d_un_mauvais_montant_refuse(self):
+        commande = Commande.objects.create(
+            **CLIENT, total=10000, mode_paiement=Commande.MODE_ORANGE,
+            statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-MONTANT",
+        )
+        with self.assertLogs("boutique.paiement", level="ERROR"):
+            paiement.appliquer_statut("CS9-MONTANT", Commande.PAIEMENT_PAYE, "OMCIV2", "100", "XOF")
+        commande.refresh_from_db()
+        self.assertFalse(commande.est_payee)
+        self.produit.refresh_from_db()
+        self.assertEqual(self.produit.stock, 5)
+
+    def test_paiement_dans_une_autre_devise_refuse(self):
+        Commande.objects.create(
+            **CLIENT, total=10000, mode_paiement=Commande.MODE_WAVE,
+            statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-DEVISE",
+        )
+        with self.assertLogs("boutique.paiement", level="ERROR"):
+            commande = paiement.appliquer_statut("CS9-DEVISE", Commande.PAIEMENT_PAYE, "WAVECI", "10000", "USD")
+        self.assertFalse(commande.est_payee)
+
+    def test_paiement_du_bon_montant_accepte(self):
+        Commande.objects.create(
+            **CLIENT, total=10000, mode_paiement=Commande.MODE_MTN,
+            statut_paiement=Commande.PAIEMENT_EN_ATTENTE, transaction_id="CS9-BON",
+        )
+        commande = paiement.appliquer_statut("CS9-BON", Commande.PAIEMENT_PAYE, "MOMOCI", "10000.00", "XOF")
+        self.assertTrue(commande.est_payee)

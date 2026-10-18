@@ -64,6 +64,19 @@ python manage.py createsuperuser
 
 Vérification de sécurité : `python manage.py check --deploy`
 
+### 🔐 Sécurité
+
+* **Paiement de test désactivé en ligne** : la fausse page Mobile Money n'existe qu'en développement. En ligne sans clés CinetPay, seul le paiement à la livraison est proposé.
+* **Montant vérifié** : un paiement n'est validé que si CinetPay confirme exactement le total de la commande, en FCFA.
+* **Administration protégée** : adresse secrète réglable (`DJANGO_ADMIN_URL`), et connexion bloquée 1 heure après 5 mots de passe faux (django-axes). Pour débloquer un compte : `python manage.py axes_reset`.
+* **Anti-spam** : 5 messages de contact et 5 avis par heure et par adresse IP, 10 commandes par heure, et champs pièges invisibles contre les robots.
+
+### 🗄️ Base de données
+
+* Par défaut : **SQLite** en mode WAL (lectures et écritures simultanées mieux gérées).
+* Pour supporter beaucoup de visiteurs : **PostgreSQL** (recommandé) ou **MySQL**, en définissant simplement `DATABASE_URL` et en installant le pilote indiqué dans `requirements.txt`. Le code du site ne change pas.
+* ⚠️ Avec SQLite, choisissez un hébergeur qui **conserve les fichiers** (ex. PythonAnywhere) : certains hébergeurs effacent le disque à chaque mise à jour.
+
 ### ⚡ Performances et référencement
 
 * Les images des produits sont converties automatiquement en **WebP** (−95 % de poids) dès leur envoi dans l'administration.

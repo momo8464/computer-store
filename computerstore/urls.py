@@ -14,8 +14,8 @@ from boutique.sitemaps import SITEMAPS
 def robots_txt(request):
     lignes = [
         "User-agent: *",
-        # Pages sans intérêt pour Google (administration, panier, paiement)
-        "Disallow: /admin/",
+        # Pages sans intérêt pour Google. L'administration n'est volontairement PAS
+        # listée ici : ce fichier est public et révélerait son adresse secrète.
         "Disallow: /panier/",
         "Disallow: /commande/",
         "Disallow: /paiement/",
@@ -35,7 +35,7 @@ urlpatterns = [
     # Référencement : plan du site et consignes pour les robots des moteurs de recherche
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path("robots.txt", robots_txt),
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),
     path("", include("boutique.urls")),
 ]
 
